@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dobbeltafel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:#14323a;color:#fff;padding:env(safe-area-inset-top) 14px 30px}
+h1{font-size:26px;margin:18px 0 6px}h2{font-size:18px;margin:18px 0 8px}
+button,input,.file{font:inherit;border-radius:12px;border:0;padding:12px 16px}
+button,.file{background:#fff;color:#14323a;font-weight:600;cursor:pointer;display:inline-block}
+button.alt{background:#2c5560;color:#fff}button:disabled{opacity:.35}
+button.on{outline:4px solid #ffc83d}
+input{width:100%;background:#fff;color:#14323a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.dice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.die{width:var(--s,48px);height:var(--s,48px);border-radius:22%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s,48px)*.55);font-weight:800;background:#fff;color:#111;border:2px solid #0004}
+.die.used{opacity:.2}
+.roll .die{animation:r .45s}@keyframes r{50%{transform:rotate(180deg) scale(.7)}}
+.card{position:relative;line-height:0;user-select:none;-webkit-user-select:none}
+.card img{width:100%;border-radius:8px;pointer-events:none}
+.card{container-type:inline-size}.card.mine{max-width:135vh;margin:auto}
+.o{position:absolute;transform:translate(-50%,-50%);width:5%;aspect-ratio:1;border:.5cqw solid #000;border-radius:50%;box-shadow:0 0 0 1px #fff}
+.n{position:absolute;transform:translate(-50%,-50%);color:#111;font-weight:800;font-size:3cqw;line-height:1}
+.x.small{width:3.5%}
+.x{position:absolute;transform:translate(-50%,-50%);width:4.6%;aspect-ratio:1;pointer-events:none}
+.x::before,.x::after{content:"";position:absolute;left:-10%;top:42%;width:120%;height:16%;background:#111;border-radius:9px;transform:rotate(45deg);box-shadow:0 0 0 1px #fff}
+.x::after{transform:rotate(-45deg)}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.p{background:#1f434c;border-radius:14px;padding:10px}.p.turn{outline:4px solid #ffc83d}
+.code{font-size:34px;letter-spacing:6px;font-weight:800}
+#status{font-size:14px;opacity:.75;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const GAMES={kok:{name:'Keer op Keer',dice:6},kids:{name:'Keer op Keer Kids',dice:3}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('dt_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('dt_'+k,JSON.stringify(v))}catch{status('Opslaan op dit toestel lukt niet (geheugen vol?)')}};
+const status=t=>$('#status').textContent=t;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const newPeer=id=>new Peer(id,window.PEER_OPTS||{});
+const PREFIX='dobbeltafel-v2-';
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+// g, y, b, p, o, joker
+const COLORS=['#2e9e44','#f4c20d','#2878d0','#e0457b','#f28a1c','#111'];
+
+/* ---------- puntentelling ---------- */
+// welke kolommen en kleuren zijn vol
+function complete(pack,marks){
+  const m=new Set(marks), groups={};
+  pack.spots.forEach((s,i)=>{if(s.k!=='c')return;for(const g of ['col'+s.col,'clr'+s.c])(groups[g]??=[]).push(i)});
+  return Object.keys(groups).filter(g=>groups[g].every(i=>m.has(i)));
+}
+// p.done onthoudt in welke worp iets vol raakte; de vroegste worp telt als "eerste"
+function score(pack,p,all){
+  const first=g=>Math.min(...all.map(q=>q.done?.[g]??Infinity));
+  const done=Object.keys(p.done||{}), top=g=>p.done[g]===first(g);
+  const marks=new Set(p.x), circles=[], out=[], lines=[];
+  let total=0;
+  if(p.game==='kok'){
+    let kleur=0,kolom=0,joker=0,ster=0;
+    for(const g of done){
+      const n=+g.slice(3);
+      if(g.startsWith('col')){const c=pack.cols[n];kolom+=c.v[top(g)?0:1];circles.push(top(g)?c.top:c.low)}
+      else{kleur+=top(g)?5:3;circles.push(pack.clr[n][top(g)?0:1])}
+    }
+    // punten die niet meer te halen zijn als eerste: doorstrepen
+    pack.cols.forEach((c,i)=>{if(isFinite(first('col'+i))&&!p.done?.['col'+i])out.push(c.top)});
+    pack.clr.forEach((c,i)=>{if(isFinite(first('clr'+i))&&!p.done?.['clr'+i])out.push(c[0])});
+    pack.spots.forEach((s,i)=>{if(s.k==='j'&&!marks.has(i))joker++;if(s.s&&!marks.has(i))ster-=2});
+    total=kleur+kolom+joker+ster;
+    const v={kleur,kolom,joker,ster,totaal:total};
+    for(const k in v) lines.push({...pack.tot[k],t:v[k]});
+  }else{
+    for(const g of done){
+      const n=+g.slice(3);
+      if(g.startsWith('col')){
+        if(top(g))circles.push(pack.visit[n]);
+        circles.push(...pack.buckets.filter(b=>b.col===n));
+      }else circles.push(...pack.food[n]);
+    }
+    pack.visit.forEach((v,i)=>{const f=first('col'+i);if(isFinite(f)&&p.done?.['col'+i]!==f)out.push(v)});
+    total=circles.length;
+  }
+  return {total,circles,out,lines,colors:done.filter(g=>g.startsWith('clr')).length};
+}
+const at=o=>`left:${o.x*100}%;top:${o.y*100}%`;
+function cardHTML(pack,marks,sc){
+  return `<img src="${pack.img}" alt="scoreblad">`
+   +marks.map(i=>`<i class="x" style="${at(pack.spots[i])}"></i>`).join('')
+   +(sc?sc.circles.map(o=>`<i class="o" style="${at(o)}"></i>`).join('')
+     +sc.out.map(o=>`<i class="x small" style="${at(o)}"></i>`).join('')
+     +sc.lines.map(o=>`<span class="n" style="${at(o)}">${o.t}</span>`).join(''):'');
+}
+const validPack=p=>p&&p.formaat===1&&GAMES[p.game]&&Array.isArray(p.spots)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img)
+  &&/^[\d\s{}\[\]:,."a-zA-Z_-]*$/.test(JSON.stringify({...p,img:''}));
+function diceHTML(roll,used=[],game='kok'){
+  if(!roll) return '<p style="text-align:center;opacity:.7">Nog niet gegooid</p>';
+  return roll.map((v,i)=>{
+    const u=used.includes(i)?' used':'';
+    const joker=game==='kids'?'#6b3fa0':'#111';
+    if(i<3) return `<button class="die${u}" data-d="${i}" style="background:${v===5?joker:COLORS[v]};color:#fff" aria-label="kleur">${v===5?'✕':''}</button>`;
+    return `<button class="die${u}" data-d="${i}" aria-label="cijfer">${v===5?'?':v+1}</button>`;
+  }).join('');
+}
+
+function home(){
+  app.innerHTML=`<h1>🎲 Dobbeltafel</h1>
+  <h2>Dit toestel is…</h2><div class="row"><button id="host">De tafel (iPad)</button><button id="join">Een speler (telefoon)</button></div>`;
+  $('#host').onclick=chooseGame; $('#join').onclick=join;
+}
+function chooseGame(){
+  const old=load('host2',null);
+  app.innerHTML=`<h1>Welk spel?</h1>${Object.entries(GAMES).map(([k,g])=>`<div class="row"><button data-g="${k}">${g.name}</button></div>`).join('')}
+  ${old?`<h2>Of</h2><button class="alt" id="resume">Verder met ${GAMES[old.game].name} (code ${old.code})</button>`:''}`;
+  document.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>host({game:e.dataset.g,code:Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[rnd(23)]).join(''),pack:null,players:[],turn:0,roll:null,used:[],n:0}));
+  if(old) $('#resume').onclick=()=>host(old);
+}
+
+/* ---------- TAFEL ---------- */
+function host(S){
+  const conns={}, game=S.game;
+  const results=()=>S.pack?S.players.map(p=>score(S.pack,{...p,game},S.players)):[];
+  const banner=r=>r.some(s=>s.colors>=2)?'Twee kleuren vol: dit is de laatste worp!'
+    :game==='kok'&&S.roll&&S.n<=3?`Worp ${S.n}: iedereen mag uit alle 6 dobbelstenen kiezen`:'';
+  const send=()=>{
+    save('host2',S);const r=results();
+    S.players.forEach((p,i)=>conns[p.id]?.open&&conns[p.id].send({t:'state',game,roll:S.roll,used:S.used,n:S.n,
+      turnId:S.players[S.turn]?.id,turnName:S.players[S.turn]?.name,score:r[i],banner:banner(r),
+      ranking:S.players.map((q,j)=>[q.name,r[j].total])}));
+    draw();
+  };
+  let shown=-1;
+  function draw(){
+    const r=results();
+    app.innerHTML=`<div class="row" style="justify-content:space-between"><div>${GAMES[game].name} · code <span class="code">${S.code}</span></div><div class="row"><button class="alt" id="home">Ander spel</button><button class="alt" id="new">Opnieuw</button></div></div>
+    <div class="dice ${shown!==S.n?'roll':''}" style="--s:84px">${diceHTML(S.roll,S.used,game)}</div>
+    <p style="text-align:center">${S.players.length?'Aan de beurt: <b>'+esc(S.players[S.turn].name)+'</b>':'Wachten op spelers…'}<br><b style="color:#ffc83d">${banner(r)}</b></p>
+    <div class="players">${S.players.map((p,i)=>`<div class="p ${i===S.turn?'turn':''}"><div class="row" style="justify-content:space-between"><b>${esc(p.name)} ${conns[p.id]?.open?'🟢':'⚪'}</b><b>${r[i].total} punten</b></div><div class="card">${cardHTML(S.pack,p.x,r[i])}</div></div>`).join('')}</div>`;
+    shown=S.n;
+    $('#home').onclick=()=>{if(confirm('Dit spel afsluiten?')){save('host2',S);location.reload()}};
+    $('#new').onclick=()=>{if(confirm('Opnieuw beginnen? Alle kruisjes worden gewist.')){S.players.forEach(p=>{p.x=[];p.done={}});S.roll=null;S.used=[];S.turn=0;S.n=0;Object.values(conns).forEach(c=>c.open&&c.send({t:'reset'}));send()}};
+  }
+  draw();
+  const peer=newPeer(PREFIX+S.code);
+  peer.on('open',()=>status('Tafel is klaar. Houd dit scherm aan.'));
+  peer.on('disconnected',()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),2000));
+  peer.on('error',e=>status('Verbindingsfout: '+e.type));
+  const clean=(x)=>Array.isArray(x)?x.filter(i=>Number.isInteger(i)&&S.pack.spots[i]):[];
+  const cleanDone=d=>Object.fromEntries(Object.entries(d||{}).filter(([k,v])=>/^(col|clr)\d+$/.test(k)&&Number.isInteger(v)));
+  peer.on('connection',c=>{
+    c.on('data',m=>{
+      if(m.t==='hello'){
+        if(!validPack(m.pack)||m.pack.game!==game) return c.send({t:'wrong',game});
+        S.pack=m.pack;c.pid=m.id;conns[m.id]=c;
+        let p=S.players.find(p=>p.id===m.id);
+        if(!p){p={id:m.id,x:clean(m.x),done:cleanDone(m.done)};S.players.push(p)}
+        p.name=String(m.name).slice(0,20);
+        c.send({t:'sync',x:p.x,done:p.done});send();return;
+      }
+      const p=S.players.find(p=>p.id===c.pid); if(!p) return;
+      const myTurn=S.players[S.turn]?.id===p.id;
+      if(m.t==='x'){p.x=clean(m.x);p.done=cleanDone(m.done);send()}
+      else if(!myTurn) return;
+      else if(m.t==='roll'&&!S.roll){S.roll=Array.from({length:GAMES[game].dice},()=>rnd(6));S.used=[];S.n++;send()}
+      else if(m.t==='use'&&S.roll){S.used=S.used.includes(m.d)?S.used.filter(d=>d!==m.d):[...S.used,m.d];send()}
+      else if(m.t==='next'){S.turn=(S.turn+1)%S.players.length;S.roll=null;S.used=[];send()}
+    });
+    c.on('close',()=>draw());
+  });
+}
+
+/* ---------- SPELER ---------- */
+function join(){
+  const me=load('me',{id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name:'',code:'',game:''});
+  let packs=load('packs',{});
+  app.innerHTML=`<h1>Meedoen</h1>
+  <h2>Naam</h2><input id="name" value="${esc(me.name)}" autocomplete="off" maxlength="20">
+  <h2>Spelcode van de iPad</h2><input id="code" value="${esc(me.code)}" maxlength="4" autocapitalize="characters" autocomplete="off">
+  <h2>Spel</h2><div class="row" id="games"></div>
+  <div class="row"><label class="file">📂 Kaartpakket laden<input id="file" type="file" accept=".json,application/json" multiple class="hide"></label></div>
+  <div class="row"><button id="go">Start</button></div>`;
+  const list=()=>{
+    $('#games').innerHTML=Object.keys(packs).map(k=>`<button class="alt ${k===me.game?'on':''}" data-g="${k}">${GAMES[k].name}</button>`).join('')||'<span>Nog geen kaartpakket geladen</span>';
+    document.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{me.game=e.dataset.g;list()});
+  };
+  list();
+  $('#file').onchange=async e=>{
+    for(const f of e.target.files){
+      try{const p=JSON.parse(await f.text()); if(!validPack(p)) throw 0; packs[p.game]=p;me.game=p.game}
+      catch{alert(f.name+' is geen geldig kaartpakket.')}
+    }
+    save('packs',packs);list();
+  };
+  $('#go').onclick=async()=>{
+    Object.assign(me,{name:$('#name').value.trim(),code:$('#code').value.trim().toUpperCase()});
+    if(!me.name||me.code.length!==4||!packs[me.game]) return alert('Vul naam en spelcode in en kies een spel.');
+    save('me',me);
+    // iPhone vraagt toestemming voor de bewegingssensor, alleen na een tik
+    try{if(window.DeviceMotionEvent?.requestPermission) await DeviceMotionEvent.requestPermission()}catch{}
+    play(me,packs[me.game]);
+  };
+}
+
+function play(me,pack){
+  const key='p_'+me.code+'_'+me.game;
+  let {x,done}=load(key,{x:[],done:{}}), st={}, conn, shown=-1, history=[];
+  app.innerHTML=`<div class="row" style="justify-content:space-between"><b id="turn">Verbinden…</b><button class="alt" id="undo">↶ Terug</button></div>
+  <div id="banner" style="color:#ffc83d;font-weight:700"></div>
+  <div class="card mine" id="card"></div>
+  <div class="dice" id="dice"></div>
+  <div class="row" style="justify-content:center"><button id="roll" disabled>🎲 Schud of tik om te gooien</button><button id="next" class="hide">Beurt klaar →</button></div>
+  <p id="rank" style="text-align:center"></p>`;
+  const tx=m=>conn?.open&&conn.send(m);
+  const mine=()=>st.turnId===me.id;
+  const drawCard=()=>{$('#card').innerHTML=cardHTML(pack,x,st.score)};
+  const changed=()=>{
+    const full=complete(pack,x);
+    for(const g of Object.keys(done)) if(!full.includes(g)) delete done[g];
+    for(const g of full) done[g]??=st.n||1;
+    save(key,{x,done});drawCard();tx({t:'x',x,done});
+  };
+  drawCard();
+  const toggle=i=>{x=x.includes(i)?x.filter(v=>v!==i):[...x,i];changed()};
+  $('#card').onclick=e=>{
+    if(!conn?.open) return;
+    const r=$('#card').getBoundingClientRect();
+    let best=-1,dist=r.width*.04;
+    pack.spots.forEach((s,i)=>{const d=Math.hypot(s.x*r.width-(e.clientX-r.left),s.y*r.height-(e.clientY-r.top));if(d<dist){dist=d;best=i}});
+    if(best>=0){history.push(best);toggle(best)}
+  };
+  $('#undo').onclick=()=>{if(history.length)toggle(history.pop())};
+  const roll=()=>{if(mine()&&!st.roll){tx({t:'roll'});navigator.vibrate?.(80)}};
+  $('#roll').onclick=roll;
+  $('#next').onclick=()=>tx({t:'next'});
+  $('#dice').onclick=e=>{const d=e.target.dataset.d;if(d!==undefined&&mine())tx({t:'use',d:+d})};
+  let last=0;
+  addEventListener('devicemotion',e=>{
+    const a=e.accelerationIncludingGravity; if(!a) return;
+    if(Math.hypot(a.x,a.y,a.z)>25&&Date.now()-last>1200){last=Date.now();roll()}
+  });
+  function update(){
+    $('#turn').textContent=mine()?'Jij bent aan de beurt':(st.turnName||'')+' is aan de beurt';
+    $('#banner').textContent=st.banner||'';
+    $('#dice').className='dice'+(shown!==st.n?' roll':''); shown=st.n;
+    $('#dice').innerHTML=diceHTML(st.roll,st.used,me.game);
+    $('#roll').disabled=!mine()||!!st.roll;
+    $('#next').classList.toggle('hide',!(mine()&&st.roll));
+    $('#rank').textContent=(st.ranking||[]).map(([n,t])=>n+': '+t).join(' · ');
+    drawCard();
+  }
+  const peer=newPeer(); let stop=false;
+  function connect(){
+    if(stop||peer.destroyed||conn?.open) return;
+    if(peer.disconnected){peer.reconnect();return}
+    const c=peer.connect(PREFIX+me.code,{reliable:true});
+    c.on('open',()=>{conn=c;status('Verbonden met de tafel');c.send({t:'hello',id:me.id,name:me.name,pack,x,done})});
+    c.on('data',m=>{
+      if(m.t==='state'){st=m;update()}
+      else if(m.t==='sync'){x=m.x;done=m.done;save(key,{x,done});drawCard()}
+      else if(m.t==='reset'){x=[];done={};history=[];save(key,{x,done});drawCard()}
+      else if(m.t==='wrong'){stop=true;alert('De tafel speelt '+(GAMES[m.game]?.name||'een ander spel')+'. Kies dat spel.');location.reload()}
+    });
+    c.on('close',()=>status('Verbinding weg, opnieuw proberen…'));
+  }
+  peer.on('open',connect);
+  peer.on('error',e=>status(e.type==='peer-unavailable'?'Geen tafel met code '+me.code+' gevonden':'Verbindingsfout: '+e.type));
+  setInterval(()=>{if(peer.open||peer.disconnected)connect()},3000);
+}
+home();
+</script>
+</body>
+</html>
