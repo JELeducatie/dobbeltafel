@@ -237,11 +237,12 @@ function cardHTML(pack,marks,sc,vals={}){
 const validPack=p=>p&&p.formaat===1&&GAMES[p.game]&&Array.isArray(p.spots)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img)
   &&(p.uitleg===undefined||Array.isArray(p.uitleg)&&p.uitleg.every(u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)))
   &&/^[\d\s{}\[\]:,."a-zA-Z_-]*$/.test(JSON.stringify({...p,img:'',uitleg:[]}));
-function toonUitleg(pack){
+function toonUitleg(pack,melding){
   const o=document.createElement('div');o.className='uitleg';
-  o.innerHTML=`<button class="dicht">✕ Sluiten</button>`+(pack.uitleg?.length?pack.uitleg.map((u,i)=>`<img src="${u}" alt="Speluitleg pagina ${i+1}">`).join(''):'<p>Bij deze kaart zit geen speluitleg.</p>');
+  o.innerHTML=`<button class="dicht">✕ Sluiten</button>`+(melding?`<p>${melding}</p>`:'')+(pack.uitleg?.length?pack.uitleg.map((u,i)=>`<img src="${u}" alt="Speluitleg pagina ${i+1}">`).join(''):melding?'':'<p>Bij deze kaart zit geen speluitleg.</p>');
   o.querySelector('.dicht').onclick=()=>o.remove();
   document.body.append(o);
+  return o;
 }
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const pips=n=>PIPS[n].map(p=>`<i style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></i>`).join('');
@@ -359,9 +360,11 @@ function host(S){
         let p=S.players.find(p=>p.id===m.id);
         if(!p){p={id:m.id,x:[],w:{},done:{}};S.players.push(p)}
         p.name=String(m.name).slice(0,20);
-        c.send({t:'sync',pack:S.pack,x:p.x,w:p.w,done:p.done});send();return;
+        const {uitleg,...kaart}=S.pack;
+        c.send({t:'sync',...(m.have?{}:{pack:kaart}),x:p.x,w:p.w,done:p.done});send();return;
       }
       const p=S.players.find(p=>p.id===c.pid); if(!p) return;
+      if(m.t==='uitleg'){const u=S.pack.uitleg||[];if(!u.length)c.send({t:'pagina',i:0,n:0});u.forEach((data,i)=>c.send({t:'pagina',i,n:u.length,data}));return}
       const myTurn=S.players[S.turn]?.id===p.id;
       if(m.t==='x'){p.x=clean(m.x);p.w=cleanVals(m.w);p.done=cleanDone(m.done);send()}
       else if(!myTurn) return;
@@ -414,18 +417,24 @@ function join(){
 
 // verbinden en de kaart van de tafel ontvangen
 function wachten(me){
-  app.innerHTML=`<div class="hero"><h2>Kaart ophalen…</h2><p>Spelcode ${esc(me.code)}</p><button class="alt" id="terug">← Terug</button></div>`;
-  $('#terug').onclick=()=>location.reload();
+  app.innerHTML=`<div class="hero"><h2>Kaart ophalen…</h2><p>Spelcode ${esc(me.code)}</p><p id="stap">1/3 · Internet zoeken…</p><p id="hulp"></p><button id="weer" class="hide">Opnieuw proberen</button> <button class="alt" id="terug">← Terug</button></div>`;
+  $('#terug').onclick=()=>location.href=location.pathname+'?code='+me.code;
+  $('#weer').onclick=()=>{stop();wachten(me)};
   const peer=newPeer(); let klaar=false;
+  const vast=t=>{if(klaar)return;$('#hulp').textContent=t;$('#weer').classList.remove('hide')};
+  const wacht=setTimeout(()=>vast('Dit duurt te lang. Staat het scherm van de iPad aan met het spel open? Zet telefoon en iPad op dezelfde wifi.'),15000);
+  const stop=()=>{klaar=true;clearTimeout(wacht);peer.destroy()};
   peer.on('open',()=>{
+    $('#stap').textContent='2/3 · iPad zoeken…';
     const c=peer.connect(PREFIX+me.code,{reliable:true});
-    c.on('open',()=>c.send({t:'hello',id:me.id,name:me.name}));
+    c.on('iceStateChanged',st=>{if(st==='failed')vast('De telefoon kan de iPad niet bereiken. Zet beide op dezelfde wifi, of op de hotspot van één telefoon.')});
+    c.on('open',()=>{$('#stap').textContent='3/3 · Kaart ontvangen…';c.send({t:'hello',id:me.id,name:me.name})});
     c.on('data',m=>{
-      if(klaar||m.t!=='sync'||!validPack(m.pack)) return;
-      klaar=true;peer.destroy();me.game=m.pack.game;play(me,m.pack);
+      if(klaar||m.t!=='sync'||!m.pack||!validPack(m.pack)) return;
+      stop();me.game=m.pack.game;play(me,m.pack);
     });
   });
-  peer.on('error',e=>status(e.type==='peer-unavailable'?'Geen tafel met code '+me.code+' gevonden':'Verbindingsfout: '+e.type));
+  peer.on('error',e=>vast(e.type==='peer-unavailable'?'Geen tafel met code '+me.code+' gevonden. Controleer de code op de iPad.':'Verbindingsfout: '+e.type));
 }
 
 function play(me,pack){
@@ -440,7 +449,12 @@ function play(me,pack){
   <div class="row hide" id="extra" style="justify-content:center"><button class="alt" id="again">↻ Herworp-actie</button><button class="alt" id="back">↶ Keuze terug</button></div>
   <div class="row" style="justify-content:center"><button id="roll" disabled>🎲 Schud of tik om te gooien</button><button id="next" class="hide">Beurt klaar →</button></div>
   <p id="rank" style="text-align:center"></p>`;
-  $('#uit').onclick=()=>toonUitleg(pack);
+  const paginas=[];let venster=null;
+  $('#uit').onclick=()=>{
+    if(pack.uitleg) return toonUitleg(pack);
+    if(!conn?.open) return status('Nog niet verbonden met de tafel');
+    venster=toonUitleg({uitleg:[]},'Speluitleg laden…');paginas.length=0;conn.send({t:'uitleg'});
+  };
   const tx=m=>conn?.open&&conn.send(m);
   const mine=()=>st.turnId===me.id;
   const clv=me.game==='clever';
@@ -518,18 +532,24 @@ function play(me,pack){
     $('#rank').textContent=(st.ranking||[]).map(([n,t])=>n+': '+t).join(' · ');
     drawCard();
   }
-  const peer=newPeer(); let stop=false;
+  const peer=newPeer(); let stop=false, bezig=0;
   function connect(){
-    if(stop||peer.destroyed||conn?.open) return;
+    if(stop||peer.destroyed||conn?.open||Date.now()-bezig<12000) return;
     if(peer.disconnected){peer.reconnect();return}
+    bezig=Date.now();
     const c=peer.connect(PREFIX+me.code,{reliable:true});
-    c.on('open',()=>{conn=c;status('Verbonden met de tafel');c.send({t:'hello',id:me.id,name:me.name})});
+    c.on('open',()=>{conn=c;status('Verbonden met de tafel');c.send({t:'hello',id:me.id,name:me.name,have:true})});
     c.on('data',m=>{
-      if(m.t==='state'){st=m;update()}
+      if(m.t==='pagina'){
+        if(m.n&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.data))paginas[m.i]=m.data;
+        const alles=paginas.filter(Boolean).length===m.n;if(alles)pack.uitleg=[...paginas];
+        if(venster?.isConnected){venster.remove();venster=toonUitleg({uitleg:paginas.filter(Boolean)},alles?'':`Speluitleg laden… ${paginas.filter(Boolean).length}/${m.n}`)}
+      }
+      else if(m.t==='state'){st=m;update()}
       else if(m.t==='sync'){x=m.x;w=m.w||{};done=m.done;if(clv)known=cleverRead(pack,{x,w}).bonus;save(key,{x,w,done});drawCard()}
       else if(m.t==='reset'){x=[];w={};known=[];done={};history=[];save(key,{x,w,done});drawCard()}
     });
-    c.on('close',()=>status('Verbinding weg, opnieuw proberen…'));
+    c.on('close',()=>{bezig=0;status('Verbinding weg, opnieuw proberen…')});
   }
   peer.on('open',connect);
   peer.on('error',e=>status(e.type==='peer-unavailable'?'Geen tafel met code '+me.code+' gevonden':'Verbindingsfout: '+e.type));
