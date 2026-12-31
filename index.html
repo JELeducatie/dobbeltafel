@@ -234,7 +234,7 @@ function cardHTML(pack,marks,sc,vals={}){
      +sc.out.map(o=>`<i class="x small" style="${at(o)}"></i>`).join('')
      +sc.lines.map(o=>`<span class="n" style="${at(o)}">${o.t}</span>`).join(''):'');
 }
-const validPack=p=>p&&p.formaat===1&&GAMES[p.game]&&Array.isArray(p.spots)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img)
+const validPack=p=>p&&p.formaat===1&&GAMES[p.game]&&Array.isArray(p.spots)&&/^data:image\/(jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(p.img)
   &&(p.uitleg===undefined||Array.isArray(p.uitleg)&&p.uitleg.every(u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)))
   &&/^[\d\s{}\[\]:,."a-zA-Z_-]*$/.test(JSON.stringify({...p,img:'',uitleg:[]}));
 function toonUitleg(pack,melding){
@@ -292,6 +292,25 @@ async function home(){
   $('#join').onclick=()=>join();
 }
 
+// ingebouwde kaarten: versleuteld meegeleverd, alleen met de gezinscode te openen
+async function openKluis(code){
+  const r=await fetch('kaarten.kluis',{cache:'no-cache'}); if(!r.ok) throw new Error('weg');
+  const d=new Uint8Array(await r.arrayBuffer());
+  const basis=await crypto.subtle.importKey('raw',new TextEncoder().encode(code.toLowerCase().replace(/[^a-z]/g,'')),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},basis,{name:'AES-GCM',length:256},false,['decrypt']);
+  const open=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28));
+  return laadBestanden([new File([open],'kaarten.json')]);
+}
+function kluisVak(game){
+  const o=document.createElement('div');o.className='hero';
+  o.innerHTML=`<p>Typ één keer jullie gezinscode. Daarna staan alle kaarten en de speluitleg op deze iPad.</p><input id="gcode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="gezinscode"><div class="row" style="justify-content:center"><button id="gopen">🔓 Kaarten openen</button></div>`;
+  app.append(o);
+  $('#gopen').onclick=async()=>{
+    status('Kaarten openen…');
+    try{await openKluis($('#gcode').value);status('');kies(game)}
+    catch(e){status(e.name==='OperationError'?'Die code klopt niet.':'Kaarten ophalen lukt niet. Is er internet?')}
+  };
+}
 async function kies(game){
   const lijst=(await alleKaarten()).filter(p=>p.game===game).sort((a,b)=>a.versie.localeCompare(b.versie,'nl',{numeric:true}));
   if(lijst.length===1) return host(nieuwSpel(game,lijst[0]));
@@ -301,6 +320,7 @@ async function kies(game){
   document.querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>host(nieuwSpel(game,lijst[+e.dataset.v])));
   $('#terug').onclick=home;
   $('#file').onchange=async e=>{await laadBestanden(e.target.files);kies(game)};
+  if(!lijst.length) kluisVak(game);
 }
 
 /* ---------- TAFEL ---------- */
