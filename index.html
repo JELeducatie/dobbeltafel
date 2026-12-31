@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dobbeltafel</title>
+<title>Dobbelwereld</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:#14323a;color:#fff;padding:env(safe-area-inset-top) 14px 30px}
@@ -33,11 +33,62 @@ input{width:100%;background:#fff;color:#14323a}
 .code{font-size:34px;letter-spacing:6px;font-weight:800}
 #status{font-size:14px;opacity:.75;margin-top:8px}
 .hide{display:none}
+
+body{background:radial-gradient(circle at 15% 10%,#7b3fe4 0,transparent 45%),radial-gradient(circle at 90% 20%,#ff4f8b 0,transparent 40%),radial-gradient(circle at 80% 95%,#ff9f1c 0,transparent 45%),radial-gradient(circle at 10% 90%,#00b4d8 0,transparent 45%),#2a1a5e;background-attachment:fixed;min-height:100vh;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+#app{max-width:1200px;margin:auto;position:relative;z-index:1}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fly{position:absolute;width:var(--w);height:var(--w);border-radius:22%;background:var(--k);box-shadow:inset -6px -8px 0 #0002,0 14px 24px #0005;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--w)*.12);opacity:.85;animation:float var(--t) ease-in-out infinite alternate}
+.fly i{width:70%;height:70%;border-radius:50%;background:#fff;place-self:center}
+@keyframes float{from{transform:translateY(-14px) rotate(var(--r))}to{transform:translateY(18px) rotate(calc(var(--r) + 25deg))}}
+.hero{text-align:center;margin:28px 0 26px}
+.hero h1{font-size:clamp(40px,9vw,88px);margin:0;font-weight:900;letter-spacing:-1px;line-height:1}
+.hero h1 span{display:inline-block;text-shadow:0 5px 0 #0004}
+.hero p{font-size:19px;margin:10px 0;opacity:.95}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.tile{min-height:230px;border-radius:30px;padding:22px;background:var(--bg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 0 #0004,0 18px 34px #0004;font-size:28px;font-weight:900;text-shadow:0 2px 4px #0005;transition:transform .12s}
+.tile:active{transform:translateY(8px);box-shadow:0 2px 0 #0004}
+.tile small{font-size:16px;font-weight:600}
+.tile .mini{display:flex;gap:10px}
+.tile .mini b{width:48px;height:48px;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:28px;text-shadow:none;transform:rotate(-8deg)}
+.tile .mini b:nth-child(2){transform:rotate(7deg) translateY(-6px)}
+.tile:disabled{opacity:.55}
+.bar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0}
+.board{background:radial-gradient(ellipse at center,#1fae7a,#0d6b52);border:12px solid #b9783f;border-radius:44px;box-shadow:inset 0 0 40px #0006,0 14px 30px #0006;padding:18px;text-align:center;margin:10px 0 20px;min-height:200px}
+.board .dice{min-height:92px;align-items:center}
+.joinbox{display:flex;gap:26px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+.qr{background:#fff;padding:14px;border-radius:20px;line-height:0;box-shadow:0 8px 20px #0005}
+.joinbox .code{font-size:52px;color:#ffe066}
+.seats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.seat{background:var(--k);border-radius:99px;padding:8px 18px;font-weight:800;text-shadow:0 1px 3px #0006}
+.p{background:#ffffff22;border:4px solid var(--k);backdrop-filter:blur(6px)}
+.p.turn{outline:6px solid #ffe066}
+.die{position:relative;padding:0}
+.die.num,.tile b.num{background:#161616;color:#fff;border-color:#555}
+.kr{display:block;position:relative;width:64%;height:64%;margin:auto}
+.kr::before,.kr::after{content:"";position:absolute;left:0;top:38%;width:100%;height:24%;background:var(--k);border-radius:99px;transform:rotate(45deg)}
+.kr::after{transform:rotate(-45deg)}
+.pp{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:76%;height:76%;margin:auto;pointer-events:none}
+.pp i{width:72%;height:72%;border-radius:50%;background:#fff;place-self:center}
+.kr{pointer-events:none}
+.tile{justify-content:flex-start}
+.tile .naam{font-size:32px}
+.tile .mini{align-items:center}
+.tile .mini b{display:grid;width:46px;height:46px;transform:rotate(-7deg)}
+.tile .mini b:nth-child(2n){transform:rotate(8deg) translateY(-4px)}
+.tile b.kl .pp i{background:#fff}.tile b.wit .pp i{background:#222}
+.tile:disabled .mini{flex-wrap:wrap;justify-content:center;max-width:180px}
+.strip{display:flex;gap:4px}
+.strip em{width:30px;height:30px;border-radius:7px;border:2px solid #fff8;display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;color:#fff}
+.zoo{font-size:32px;letter-spacing:4px}
+.voer{font-size:28px;margin-left:6px}
+.thumb{width:100%;max-width:250px;border-radius:10px;border:3px solid #fff}
+.themarij{display:flex;justify-content:center;margin-bottom:12px}
 </style>
 </head>
 <body>
-<div id="app"></div><div id="status"></div>
+<div class="sky" id="sky"></div><div id="app"></div><div id="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const GAMES={kok:{name:'Keer op Keer',dice:6},kids:{name:'Keer op Keer Kids',dice:3}};
@@ -101,27 +152,44 @@ function cardHTML(pack,marks,sc){
 }
 const validPack=p=>p&&p.formaat===1&&GAMES[p.game]&&Array.isArray(p.spots)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img)
   &&/^[\d\s{}\[\]:,."a-zA-Z_-]*$/.test(JSON.stringify({...p,img:''}));
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const pips=n=>PIPS[n].map(p=>`<i style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></i>`).join('');
+const cross=k=>`<span class="kr" style="--k:${k}"></span>`;
 function diceHTML(roll,used=[],game='kok'){
   if(!roll) return '<p style="text-align:center;opacity:.7">Nog niet gegooid</p>';
   return roll.map((v,i)=>{
     const u=used.includes(i)?' used':'';
-    const joker=game==='kids'?'#6b3fa0':'#111';
-    if(i<3) return `<button class="die${u}" data-d="${i}" style="background:${v===5?joker:COLORS[v]};color:#fff" aria-label="kleur">${v===5?'✕':''}</button>`;
-    return `<button class="die${u}" data-d="${i}" aria-label="cijfer">${v===5?'?':v+1}</button>`;
+    if(i<3) return `<button class="die${u}" data-d="${i}" aria-label="kleur">${cross(v===5?(game==='kids'?'#6b3fa0':'#111'):COLORS[v])}</button>`;
+    return `<button class="die num${u}" data-d="${i}" aria-label="cijfer ${v===5?'joker':v+1}">${v===5?'?':`<span class="pp">${pips(v+1)}</span>`}</button>`;
   }).join('');
 }
 
-function home(){
-  app.innerHTML=`<h1>🎲 Dobbeltafel</h1>
-  <h2>Dit toestel is…</h2><div class="row"><button id="host">De tafel (iPad)</button><button id="join">Een speler (telefoon)</button></div>`;
-  $('#host').onclick=chooseGame; $('#join').onclick=join;
+const SEATS=['#e0457b','#2878d0','#2e9e44','#f28a1c','#7b3fe4','#00959f'];
+// vakjes: kleur + teken (x = kruisje, s = ster)
+const strip=(cells)=>`<span class="strip">${cells.map(([c,t])=>`<em style="background:${COLORS[c]}">${t==='x'?cross('#111'):t==='s'?'★':t||''}</em>`).join('')}</span>`;
+const wit=k=>`<b>${cross(k)}</b>`, zwart=n=>`<b class="num"><span class="pp">${pips(n)}</span></b>`;
+const LOOK={
+  kok:{bg:'linear-gradient(160deg,#24545a,#12333a)',board:'radial-gradient(ellipse at center,#2a636a,#12333a)',sub:'kleuren, cijfers en 15 kolommen',
+    art:()=>`${strip([[0,'x'],[0,'x'],[1,''],[1,'s'],[2,'x'],[3,''],[4,'s']])}${strip([[4,'x'],[0,''],[1,'x'],[2,''],[2,'x'],[3,'s'],[3,'']])}<span class="mini">${wit(COLORS[0])}${wit(COLORS[3])}${wit(COLORS[4])}${zwart(5)}${zwart(3)}</span>`},
+  kids:{bg:'linear-gradient(160deg,#35c3dc,#1a86b8)',board:'radial-gradient(ellipse at center,#4fd0e4,#1a86b8)',sub:'voer de dieren in de dierentuin',
+    art:()=>`<span class="zoo">🐘🦁🐒🐧🐊🦎</span>${strip([[4,'🐒'],[4,'x'],[0,'🐊'],[1,'🦁'],[3,'🐘'],[3,'x'],[2,'🐧']])}<span class="mini">${wit(COLORS[1])}${wit(COLORS[2])}${wit('#6b3fa0')}<span class="voer">🪣🐟🍌</span></span>`}};
+function sky(){
+  const k=['#e0457b','#f4c20d','#2e9e44','#2878d0','#f28a1c','#8b5cf6','#00b4d8'];
+  $('#sky').innerHTML=Array.from({length:11},(_,i)=>{
+    const left=i%2?rnd(14):84+rnd(12), n=1+rnd(6);
+    return `<div class="fly" style="--w:${40+rnd(46)}px;--k:${k[i%k.length]};--r:${rnd(60)-30}deg;--t:${3+rnd(4)}s;left:${left}%;top:${i*9}%">${pips(n)}</div>`;
+  }).join('');
 }
-function chooseGame(){
+function home(){
   const old=load('host2',null);
-  app.innerHTML=`<h1>Welk spel?</h1>${Object.entries(GAMES).map(([k,g])=>`<div class="row"><button data-g="${k}">${g.name}</button></div>`).join('')}
-  ${old?`<h2>Of</h2><button class="alt" id="resume">Verder met ${GAMES[old.game].name} (code ${old.code})</button>`:''}`;
+  const titel=[...'Dobbelwereld'].map((c,i)=>`<span style="color:${['#ffe066','#ff7aa8','#5ee6c8','#7cc4ff','#ffb347'][i%5]};transform:rotate(${i%2?4:-4}deg)">${c}</span>`).join('');
+  app.innerHTML=`<div class="hero"><h1>${titel}</h1><p>Kies een spel, zet de iPad op tafel en schuif aan met je telefoon.</p></div>
+  <div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<button class="tile" data-g="${k}" style="--bg:${LOOK[k].bg}">${load('thumb_'+k,null)?`<img class="thumb" src="${load('thumb_'+k)}" alt="">`:''}<span class="naam">${g.name}</span>${LOOK[k].art()}<small>${LOOK[k].sub}</small></button>`).join('')}
+  <button class="tile" disabled style="--bg:linear-gradient(145deg,#8b5cf6,#4338ca);--ink:#4338ca"><span class="naam">Clever</span><span class="mini">${['#f4c20d','#2878d0','#2e9e44','#f28a1c','#7b3fe4','#fff'].map((c,i)=>`<b class="kl${c==='#fff'?' wit':''}" style="background:${c}"><span class="pp">${pips(i+1)}</span></b>`).join('')}</span><small>komt eraan</small></button></div>
+  <div class="bar">${old&&GAMES[old.game]?`<button id="resume">▶ Verder met ${GAMES[old.game].name} (${esc(old.code)})</button>`:''}<button id="join">📱 Ik ben een speler</button></div>`;
   document.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>host({game:e.dataset.g,code:Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[rnd(23)]).join(''),pack:null,players:[],turn:0,roll:null,used:[],n:0}));
-  if(old) $('#resume').onclick=()=>host(old);
+  if($('#resume')) $('#resume').onclick=()=>host(old);
+  $('#join').onclick=()=>join();
 }
 
 /* ---------- TAFEL ---------- */
@@ -137,15 +205,27 @@ function host(S){
       ranking:S.players.map((q,j)=>[q.name,r[j].total])}));
     draw();
   };
-  let shown=-1;
+  let shown=-1, showQR=false;
+  const url=`${location.origin}${location.pathname}?code=${S.code}&spel=${game}`;
+  navigator.wakeLock?.request('screen').catch(()=>{});
   function draw(){
-    const r=results();
-    app.innerHTML=`<div class="row" style="justify-content:space-between"><div>${GAMES[game].name} · code <span class="code">${S.code}</span></div><div class="row"><button class="alt" id="home">Ander spel</button><button class="alt" id="new">Opnieuw</button></div></div>
-    <div class="dice ${shown!==S.n?'roll':''}" style="--s:84px">${diceHTML(S.roll,S.used,game)}</div>
-    <p style="text-align:center">${S.players.length?'Aan de beurt: <b>'+esc(S.players[S.turn].name)+'</b>':'Wachten op spelers…'}<br><b style="color:#ffc83d">${banner(r)}</b></p>
-    <div class="players">${S.players.map((p,i)=>`<div class="p ${i===S.turn?'turn':''}"><div class="row" style="justify-content:space-between"><b>${esc(p.name)} ${conns[p.id]?.open?'🟢':'⚪'}</b><b>${r[i].total} punten</b></div><div class="card">${cardHTML(S.pack,p.x,r[i])}</div></div>`).join('')}</div>`;
+    const r=results(), lobby=!S.n||showQR;
+    app.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:8px 0">🎲 ${GAMES[game].name} · ${S.code}</h2><div class="row"><button class="alt" id="qrb">QR-code</button><button class="alt" id="new">Opnieuw</button><button class="alt" id="home">Ander spel</button></div></div>
+    <div class="board" style="background:${LOOK[game].board}">
+    <div class="themarij">${game==='kids'?'<span class="zoo">🐘🦁🐒🐧🐊🦎</span>':strip([0,1,2,3,4].map(c=>[c,'s']))}</div>
+    ${lobby?`<div class="joinbox"><div class="qr" id="qr"></div><div><div style="font-size:24px;font-weight:900">Scan en schuif aan!</div>Richt de camera van je telefoon op de code.<br>Of kies “Ik ben een speler” en typ<br><span class="code">${S.code}</span></div></div>`:''}
+    ${S.n?`<div class="dice ${shown!==S.n?'roll':''}" style="--s:88px">${diceHTML(S.roll,S.used,game)}</div>`:''}
+    <div class="seats">${S.players.map((p,i)=>`<span class="seat" style="--k:${SEATS[i%6]}">${i===S.turn?'👉 ':''}${esc(p.name)}</span>`).join('')||'<i>Nog niemand aan tafel…</i>'}</div>
+    ${S.players.length?`<p style="font-size:22px;margin:12px 0 0"><b>${esc(S.players[S.turn].name)}</b> is aan de beurt${S.n?'':' — schud om te beginnen!'}<br><b style="color:#ffe066">${banner(r)}</b></p>`:''}
+    </div>
+    <div class="players">${S.players.map((p,i)=>`<div class="p ${i===S.turn?'turn':''}" style="--k:${SEATS[i%6]}"><div class="row" style="justify-content:space-between"><b>${esc(p.name)} ${conns[p.id]?.open?'🟢':'⚪'}</b><b>${r[i].total} punten</b></div><div class="card">${cardHTML(S.pack,p.x,r[i])}</div></div>`).join('')}</div>`;
     shown=S.n;
-    $('#home').onclick=()=>{if(confirm('Dit spel afsluiten?')){save('host2',S);location.reload()}};
+    if(lobby){
+      if(window.QRCode) new QRCode($('#qr'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+      else $('#qr').textContent='';
+    }
+    $('#qrb').onclick=()=>{showQR=!showQR;draw()};
+    $('#home').onclick=()=>{save('host2',S);location.href=location.pathname};
     $('#new').onclick=()=>{if(confirm('Opnieuw beginnen? Alle kruisjes worden gewist.')){S.players.forEach(p=>{p.x=[];p.done={}});S.roll=null;S.used=[];S.turn=0;S.n=0;Object.values(conns).forEach(c=>c.open&&c.send({t:'reset'}));send()}};
   }
   draw();
@@ -159,7 +239,7 @@ function host(S){
     c.on('data',m=>{
       if(m.t==='hello'){
         if(!validPack(m.pack)||m.pack.game!==game) return c.send({t:'wrong',game});
-        S.pack=m.pack;c.pid=m.id;conns[m.id]=c;
+        S.pack=m.pack;save('thumb_'+game,m.pack.img);c.pid=m.id;conns[m.id]=c;
         let p=S.players.find(p=>p.id===m.id);
         if(!p){p={id:m.id,x:clean(m.x),done:cleanDone(m.done)};S.players.push(p)}
         p.name=String(m.name).slice(0,20);
@@ -181,6 +261,9 @@ function host(S){
 function join(){
   const me=load('me',{id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name:'',code:'',game:''});
   let packs=load('packs',{});
+  const q=new URLSearchParams(location.search);
+  if(q.get('code')) me.code=q.get('code').toUpperCase().slice(0,4);
+  if(GAMES[q.get('spel')]) me.game=q.get('spel');
   app.innerHTML=`<h1>Meedoen</h1>
   <h2>Naam</h2><input id="name" value="${esc(me.name)}" autocomplete="off" maxlength="20">
   <h2>Spelcode van de iPad</h2><input id="code" value="${esc(me.code)}" maxlength="4" autocapitalize="characters" autocomplete="off">
@@ -201,7 +284,7 @@ function join(){
   };
   $('#go').onclick=async()=>{
     Object.assign(me,{name:$('#name').value.trim(),code:$('#code').value.trim().toUpperCase()});
-    if(!me.name||me.code.length!==4||!packs[me.game]) return alert('Vul naam en spelcode in en kies een spel.');
+    if(!me.name||me.code.length!==4||!packs[me.game]) return alert(packs[me.game]?'Vul je naam en de spelcode in.':'Laad eerst het kaartpakket van '+(GAMES[me.game]?.name||'dit spel')+'.');
     save('me',me);
     // iPhone vraagt toestemming voor de bewegingssensor, alleen na een tik
     try{if(window.DeviceMotionEvent?.requestPermission) await DeviceMotionEvent.requestPermission()}catch{}
@@ -240,7 +323,7 @@ function play(me,pack){
   const roll=()=>{if(mine()&&!st.roll){tx({t:'roll'});navigator.vibrate?.(80)}};
   $('#roll').onclick=roll;
   $('#next').onclick=()=>tx({t:'next'});
-  $('#dice').onclick=e=>{const d=e.target.dataset.d;if(d!==undefined&&mine())tx({t:'use',d:+d})};
+  $('#dice').onclick=e=>{const d=e.target.closest('[data-d]')?.dataset.d;if(d!==undefined&&mine())tx({t:'use',d:+d})};
   let last=0;
   addEventListener('devicemotion',e=>{
     const a=e.accelerationIncludingGravity; if(!a) return;
@@ -266,7 +349,7 @@ function play(me,pack){
       if(m.t==='state'){st=m;update()}
       else if(m.t==='sync'){x=m.x;done=m.done;save(key,{x,done});drawCard()}
       else if(m.t==='reset'){x=[];done={};history=[];save(key,{x,done});drawCard()}
-      else if(m.t==='wrong'){stop=true;alert('De tafel speelt '+(GAMES[m.game]?.name||'een ander spel')+'. Kies dat spel.');location.reload()}
+      else if(m.t==='wrong'){stop=true;alert('De tafel speelt '+(GAMES[m.game]?.name||'een ander spel')+'. Kies dat spel.');location.href=location.pathname}
     });
     c.on('close',()=>status('Verbinding weg, opnieuw proberen…'));
   }
@@ -274,7 +357,8 @@ function play(me,pack){
   peer.on('error',e=>status(e.type==='peer-unavailable'?'Geen tafel met code '+me.code+' gevonden':'Verbindingsfout: '+e.type));
   setInterval(()=>{if(peer.open||peer.disconnected)connect()},3000);
 }
-home();
+sky();
+new URLSearchParams(location.search).get('code')?join():home();
 </script>
 </body>
 </html>
