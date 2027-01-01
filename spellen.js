@@ -253,6 +253,9 @@
     const gekozen = [...over.filter(d => vlak(S, d) === sym), ...over.filter(d => vlak(S, d) === J)].slice(0, n);
     return gekozen.length === n ? gekozen : null;
   }
+  const NAAM = ['een hartjesballon', 'een paarse ballon', 'een groene ballon', 'een roze ballon', 'een kaars', 'een paars cadeautje', 'een blauw zakje', 'een snoepje', 'een geel cadeautje', 'een donut', 'een taartje', 'een muffin'];
+  // waarom past dit vakje niet: noem het plaatje dat erop staat
+  const vraagt = i => { const [sym, n] = nodig(i); return n === 1 ? 'Op dit vakje staat ' + NAAM[sym] : 'Dit vakje vraagt ' + n + ' keer ' + NAAM[sym]; };
   // loop de gekozen vakjes na: {fout} of {over, gebruikt}
   function speel(S, p, beschikbaar, c, cellen) {
     let over = beschikbaar.filter(d => hoort(S, d, c));
@@ -261,7 +264,7 @@
       if (catSpot(i) !== c) return { fout: 'Per beurt kruis je maar in één kleur aan.' };
       if (!voorste(marks, c).includes(i)) return { fout: 'Van links naar rechts: je mag niets overslaan.' };
       const g = pak(S, over, i);
-      if (!g) return { fout: 'Daarvoor heb je niet genoeg passende dobbelstenen.' };
+      if (!g) return { fout: vraagt(i) + '. Daarvoor heb je niet genoeg passende stenen of jokers.' };
       over = over.filter(d => !g.includes(d));
       marks.push(i);
     }
@@ -385,9 +388,15 @@
         const u = speel(S, p, bron, sel.c, cellen);
         kan = voorste(u.marks, sel.c).filter(i => pak(S, u.over, i));
       }
+      // stenen over, maar het volgende plaatje past niet: zeg welk plaatje dat is
+      let stop = '';
+      if (sel.c !== undefined && sel.c < 2 && cellen.length && !kan.length) {
+        const u = speel(S, p, bron, sel.c, cellen), volgende = voorste(u.marks, sel.c)[0];
+        if (volgende !== undefined && u.over.length) stop = 'Verder kan niet: ' + vraagt(volgende).toLowerCase() + '.';
+      }
       if (cellen.length) k.push(['ok', '✓ Klaar (' + cellen.length + ')'], ['wis', 'Wissen', 'alt']);
       else if (p !== a) k.push(['pas', 'Overslaan', 'alt']);
-      return { kan, sel: cellen, knoppen: k, hint: sel.c === undefined ? 'Kies eerst een kleur.' : cellen.length && kan.length ? 'Je kunt er nog meer aankruisen.' : '' };
+      return { kan, sel: cellen, knoppen: k, hint: sel.c === undefined ? 'Kies eerst een kleur.' : cellen.length && kan.length ? 'Je kunt er nog meer aankruisen.' : stop };
     },
     knopC: c => ({ sel: { c, cellen: [] } }),
     tikVak(S, pack, p, sel, spot) {
@@ -412,10 +421,10 @@
       const b = (vorm) => `<svg viewBox="0 0 40 40">${vorm}</svg>`;
       const doos = (k, l) => `<rect x="9" y="15" width="22" height="19" rx="2" fill="${k}" stroke="#222" stroke-width="1.5"/><path d="M20 15v19M9 22h22" stroke="${l}" stroke-width="3"/><path d="M20 15c-9-11-13 1 0 0c9-11 13 1 0 0z" fill="${l}" stroke="#222"/>`;
       return b([
-        '<path d="M20 34C2 22 6 7 14 7c4 0 6 3 6 5c0-2 2-5 6-5c8 0 12 15-6 27z" fill="#d81b55" stroke="#222" stroke-width="1.5"/>',
-        '<g fill="#4b2e83" stroke="#222" stroke-width="1.5"><circle cx="20" cy="11" r="7"/><circle cx="20" cy="21" r="8"/><circle cx="20" cy="31" r="6"/></g>',
-        '<ellipse cx="20" cy="19" rx="12" ry="15" fill="#1f8a4c" stroke="#222" stroke-width="1.5"/><path d="M18 34h4l-2 4z" fill="#1f8a4c"/>',
-        '<path d="M20 4c6 0 6 8 6 10c8 3 8 20-6 20s-14-17-6-20c0-2 0-10 6-10z" fill="#e6a8d4" stroke="#222" stroke-width="1.5"/>',
+        '<path d="M20 34C2 22 6 7 14 7c4 0 6 3 6 5c0-2 2-5 6-5c8 0 12 15-6 27z" fill="#d81b55" stroke="#222" stroke-width="1.5"/><path d="M20 33l-4 6h8z" fill="#d81b55" stroke="#222"/>',
+        '<g fill="#4b2e83" stroke="#222" stroke-width="1.5"><circle cx="20" cy="11" r="7"/><circle cx="20" cy="21" r="8"/><circle cx="20" cy="31" r="6"/><path d="M17 1h6l-1 4h-4z"/></g>',
+        '<ellipse cx="20" cy="19" rx="12" ry="15" fill="#1f8a4c" stroke="#222" stroke-width="1.5"/><path d="M17 1h6l-1 4h-4z" fill="#1f8a4c" stroke="#222"/>',
+        '<path d="M20 4c6 0 6 8 6 10c8 3 8 20-6 20s-14-17-6-20c0-2 0-10 6-10z" fill="#e6a8d4" stroke="#222" stroke-width="1.5"/><path d="M17 1h6l-1 4h-4z" fill="#e6a8d4" stroke="#222"/>',
         '<rect x="15" y="14" width="10" height="22" rx="2" fill="#eaf6ff" stroke="#222" stroke-width="1.5"/><path d="M15 22l10-5M15 30l10-5" stroke="#3b9fd8" stroke-width="3"/><path d="M20 2c6 7 4 11 0 11s-6-4 0-11z" fill="#ffb300" stroke="#222"/>',
         doos('#7d3c98', '#4a235a'),
         '<path d="M15 14h10l-3-7h-4z" fill="#3aa0d8" stroke="#222"/><path d="M15 14c-12 8-11 22 5 22s17-14 5-22z" fill="#3aa0d8" stroke="#222" stroke-width="1.5"/><path d="M14 24h3M22 29h3M23 20h3" stroke="#12508a" stroke-width="3"/>',

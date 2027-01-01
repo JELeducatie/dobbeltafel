@@ -97,7 +97,15 @@ body{background:radial-gradient(circle at 15% 10%,#7b3fe4 0,transparent 45%),rad
 #nee{color:#fff;background:#c62828;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700;text-align:center}#nee:empty{display:none}
 .card .kan,.card .sel{position:absolute;transform:translate(-50%,-50%);width:5.6%;aspect-ratio:1;border-radius:22%;pointer-events:none}
 .card .kan{border:.6cqw solid #fff;box-shadow:0 0 0 .4cqw #000,0 0 8px #fff;animation:puls 1s ease-in-out infinite alternate}
-.card .sel{background:#0008;border:.8cqw solid #ffe066}
+.card .sel{border:.5cqw solid #ffe066;box-shadow:0 0 0 .25cqw #000}
+.card .sel::before,.card .sel::after{content:"";position:absolute;left:-2%;top:45%;width:104%;height:10%;background:#111;border-radius:9px;transform:rotate(45deg);box-shadow:0 0 0 1px #fff;opacity:.85}
+.card .sel::after{transform:rotate(-45deg)}
+.card .x{opacity:.85}.card .x::before,.card .x::after{top:44%;height:12%}
+.card .o.ster{width:5.6%;border:.7cqw solid #111;box-shadow:0 0 0 .35cqw #fff,inset 0 0 0 .25cqw #fff;z-index:1}
+#feest{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:20;width:max-content;max-width:86%;background:#ffe066;color:#14323a;border:4px solid #fff;border-radius:18px;padding:12px 20px;box-shadow:0 10px 40px #000a;font-weight:900;font-size:19px;text-align:center;pointer-events:none;animation:feest .35s}
+#speel #feest{position:absolute}@keyframes feest{from{scale:.4;opacity:0}}
+#oud{position:absolute;left:8px;right:8px;top:40px;z-index:19;background:#c62828;color:#fff;border-radius:14px;padding:10px 14px;text-align:center}#oud.hide{display:none}
+#hint.bonus{background:#ffe066;color:#14323a;font-size:15px}
 @keyframes puls{to{opacity:.35}}
 .die.gekozen{outline:5px solid #ffe066;transform:scale(1.12)}
 .acties{justify-content:center}
@@ -200,7 +208,7 @@ body.tafel #status{position:fixed;left:10px;bottom:2px;z-index:12;margin:0;point
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="regels.js?v=2"></script>
-<script src="spellen.js?v=3"></script>
+<script src="spellen.js?v=5"></script>
 <script src="uitleg.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
@@ -332,7 +340,7 @@ function cardHTML(pack,marks,sc,vals={}){
   return `<img src="${pack.img}" alt="scoreblad">`
    +marks.map(i=>`<i class="x" style="${at(pack.spots[i])}"></i>`).join('')
    +Object.entries(vals).map(([i,v])=>`<span class="n val" style="${at(pack.spots[i])}">${+v}</span>`).join('')
-   +(sc?sc.circles.map(o=>`<i class="o" style="${at(o)}"></i>`).join('')
+   +(sc?sc.circles.map(o=>`<i class="o${pack.game==='junior'?' ster':''}" style="${at(o)}"></i>`).join('')
      +sc.out.map(o=>`<i class="x small" style="${at(o)}"></i>`).join('')
      +sc.lines.map(o=>`<span class="n" style="${at(o)}">${o.t}</span>`).join(''):'');
 }
@@ -351,6 +359,20 @@ function diceHTML(roll,used=[],game='kok'){
   }).join('');
 }
 
+// ophogen bij elke wijziging: iPad en telefoons moeten dezelfde hebben
+const APPV=6;
+// korte, grote melding voor bonussen en sterren
+let feestTijd;
+function feest(regels){
+  if(!regels.length) return;
+  let f=$('#feest'); if(!f){f=document.createElement('div');f.id='feest';f.setAttribute('role','status')}
+  ($('#speel')||document.body).append(f);
+  f.innerHTML=regels.map(t=>`<div>${esc(t)}</div>`).join('');f.className='';
+  clearTimeout(feestTijd);feestTijd=setTimeout(()=>f.remove(),4200);
+  navigator.vibrate?.([40,40,40,40,120]);
+}
+// nieuwe logregels over bonussen
+const bonusNieuws=(oud,nu)=>nu.filter(t=>!oud.includes(t)&&/bonus/i.test(t));
 const SEATS=['#e0457b','#2878d0','#2e9e44','#f28a1c','#7b3fe4','#00959f'];
 // vakjes: kleur + teken (x = kruisje, s = ster)
 const strip=(cells)=>`<span class="strip">${cells.map(([c,t])=>`<em style="background:${COLORS[c]}">${t==='x'?cross('#111'):t==='s'?'★':t||''}</em>`).join('')}</span>`;
@@ -410,7 +432,7 @@ function kluisVak(game){
   };
 }
 // hoger getal = de meegeleverde kaart is vernieuwd
-const KAARTREV={junior:3};
+const KAARTREV={junior:4};
 async function kies(game){
   const alles=(await alleKaarten()).filter(p=>p.game===game), oud=alles.length;
   const lijst=alles.filter(p=>(p.rev||1)>=(KAARTREV[game]||1)).sort((a,b)=>(b.versie==='Standaard')-(a.versie==='Standaard')||a.versie.localeCompare(b.versie,'nl',{numeric:true}));
@@ -430,13 +452,13 @@ function host(S){
   const kaal=()=>({...S,pack:undefined});
   const bewaar=()=>save('host3',{...S,pack:{game,versie:pack.versie}});
   const punten=()=>S.players.map(p=>score(pack,{...p,game,round:S.ronde},S.players));
-  let shown=-1, showQR=false, menu=false, klaarGezien=false, groot=null;
+  let shown=-1, showQR=false, menu=false, klaarGezien=false, groot=null, gezienLog=null;
   const url=`${location.origin}${location.pathname}?code=${S.code}&spel=${game}`;
   navigator.wakeLock?.request('screen').catch(()=>{});
   const send=()=>{
     bewaar();const r=punten();
     const uit=S.fase==='einde'?Regels.uitslag(S,pack,r):null;
-    S.players.forEach((p,i)=>conns[p.id]?.open&&conns[p.id].send({t:'state',S:kaal(),sc:r[i],uit,ranking:S.players.map((q,j)=>[q.name,r[j].total])}));
+    S.players.forEach((p,i)=>conns[p.id]?.open&&conns[p.id].send({t:'state',v:APPV,S:kaal(),sc:r[i],uit,ranking:S.players.map((q,j)=>[q.name,r[j].total])}));
     draw(r,uit);
   };
   const E=Regels.EXTRA[game];
@@ -463,6 +485,8 @@ function host(S){
       <div class="players">${S.players.map((p,i)=>`<div class="p ${bezig&&p===Regels.actief(S)?'turn':''} ${groot===p.id?'groot':''}" data-p="${esc(p.id)}" style="--k:${SEATS[i%6]}"><div class="row" style="justify-content:space-between"><b>${bezig?(moet(p)?'⏳ ':'✓ '):''}${esc(p.name)}${conns[p.id]?.open?'':' ⚪'}</b><b>${game==='junior'?'⭐ '+r[i].total:r[i].total+' p'}</b></div><div class="card">${cardHTML(pack,p.x,r[i],p.w)}</div></div>`).join('')}</div></div>
       ${paneel?`<div class="scherm"><div>${paneel}</div></div>`:''}`;
     shown=S.n;
+    if(gezienLog) feest(bonusNieuws(gezienLog,S.log).map(t=>'🎁 '+t));
+    gezienLog=[...S.log];
     legUit();
     if(lobby||showQR){
       if(window.QRCode) new QRCode($('#qr'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
@@ -490,8 +514,8 @@ function host(S){
   // kaarten zo groot mogelijk: het beste aantal kolommen zoeken
   function legUit(){
     const v=$('#tafel .players'),n=S.players.length; if(!v||!n) return;
-    const W=v.clientWidth,H=v.clientHeight;let best=0,kol=1;
-    for(let c=1;c<=n;c++){const rijen=Math.ceil(n/c),w=Math.min((W-6*(c-1))/c-14,((H-6*(rijen-1))/rijen-36)*pack.ratio);if(w>best){best=w;kol=c}}
+    const W=v.clientWidth,H=v.clientHeight,max=Math.min(460,W*.48);let best=0,kol=1;
+    for(let c=1;c<=n;c++){const rijen=Math.ceil(n/c),w=Math.min((W-6*(c-1))/c-14,((H-6*(rijen-1))/rijen-36)*pack.ratio,max);if(w>=best-1){best=w;kol=c}}
     v.style.gridTemplateColumns=`repeat(${kol},${Math.floor(best)+14}px)`;
     const g=$('#tafel .p.groot .card');if(g)g.style.width=Math.floor(Math.min(innerWidth-50,(innerHeight-80)*pack.ratio))+'px';
   }
@@ -579,7 +603,7 @@ function play(me,pack){
   <div class="dice" id="dice"></div>
   <div class="row acties" id="acties"></div></div>
   <div id="lade" class="pop hide"><button class="sluit" data-dicht>Sluiten</button><button id="uit">📖 Speluitleg</button><button id="vol" class="alt">⛶ Volledig scherm</button><p id="rank"></p><div class="log" id="log"></div></div>
-  <div id="hint"></div><div id="vraag" class="hide"><b id="vraagtekst"></b><small>Daarna kun je dit niet meer veranderen.</small><div><button id="nietdoen" class="alt">✕ Nee</button><button id="ja">✓ Ja, definitief</button></div></div><div id="nee" role="alert"></div>
+  <div id="oud" class="hide">De iPad en deze telefoon draaien een andere versie.<br><b>Herlaad de pagina op de iPad en op alle telefoons.</b></div><div id="hint"></div><div id="vraag" class="hide"><b id="vraagtekst"></b><small>Daarna kun je dit niet meer veranderen.</small><div><button id="nietdoen" class="alt">✕ Nee</button><button id="ja">✓ Ja, definitief</button></div></div><div id="nee" role="alert"></div>
   <div id="einde" class="hide"></div>`;
   document.body.append(scherm);
   let moment='';
@@ -590,6 +614,7 @@ function play(me,pack){
     $('#ok2').classList.toggle('hide',!ok);$('#wis2').classList.toggle('hide',!wis);
     $('#open').classList.toggle('roep',dicht&&!!scherm.dataset.mag&&!ok);
     const bonus=mij()?.pend?.length||mij()?.keuze?.length;
+    $('#hint').classList.toggle('bonus',!!bonus);
     $('#hint').textContent=!dicht||!S?'':$('#fase em')?.textContent||(bonus?$('#fase b').textContent+' Tik een vakje aan.':scherm.dataset.mag?'':$('#turn').textContent);
   }
   // pop-up vanzelf open als er voor mij iets te doen is
@@ -643,7 +668,7 @@ function play(me,pack){
     bonus:()=>'Je bonus in dit vakje zetten?', kruis:()=>'Dit vakje aankruisen?', rij:()=>'2 kruisjes in deze rij zetten?',
     pas:()=>me.game==='qwixx'&&S.fase==='kleur'&&!mij()?.gekruist?'Niets doen en 5 minpunten nemen?':'Deze worp overslaan?',
     niets:()=>'Deze worp overslaan?'};
-  const doe=a=>{
+  const doe=a=>{$('#feest')?.remove();
     if(!vraag[a.t]) return stuur(a);
     wacht=a;$('#paneel').classList.add('hide');$('#lade').classList.add('hide');
     $('#vraagtekst').textContent=vraag[a.t](a);
@@ -907,10 +932,18 @@ function play(me,pack){
       else if(m.t==='nee') nee(m.reden);
       else if(m.t==='vol'){stop=true;nee(m.reden)}
       else if(m.t==='state'){
+        const was=S&&mij()&&{keuze:(mij().keuze?.length||0)+(mij().pend?.length||0),log:S.log,ster:sc?.total||0};
         S=m.S;sc=m.sc;uit=m.uit;ranking=m.ranking;
         const p=mij(), s=[S.n,S.fase,S.turn,p?.pend?.length,p?.x.length,Object.keys(p?.w||{}).length,p?.klaar].join();
         if(s!==sleutel){sleutel=s;leegSel();melding='';weg()}
         teken();
+        $('#oud').classList.toggle('hide',m.v===APPV);
+        if(was&&p){
+          const f=bonusNieuws(was.log,S.log).filter(t=>t.startsWith(p.name)).map(t=>'🎁 '+t.slice(p.name.length).replace(/^[: ]+/,'').replace(/^heeft\b/,'je hebt').replace(/^krijgt\b/,'je krijgt').replace(/^./,c=>c.toUpperCase()));
+          if((p.keuze?.length||0)+(p.pend?.length||0)>was.keuze) f.push('🎁 Bonus verdiend! Kies zelf waar je hem zet.');
+          if(me.game==='junior'&&sc&&sc.total>was.ster) f.push('⭐ '+(sc.total-was.ster>1?(sc.total-was.ster)+' sterren':'Ster')+' verdiend!');
+          feest(f);
+        }
       }
     });
     c.on('close',()=>{bezig=0;nee('Verbinding weg, opnieuw proberen…')});
