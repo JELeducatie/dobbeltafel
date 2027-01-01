@@ -104,44 +104,43 @@ body{background:radial-gradient(circle at 15% 10%,#7b3fe4 0,transparent 45%),rad
 .log{font-size:14px;opacity:.85;text-align:center;margin-top:10px}.log div:first-child{font-weight:700}
 .uitslag{background:#fff;color:#14323a;border-radius:18px;padding:10px 16px;max-width:380px;margin:10px auto;font-size:18px}
 .uitslag div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #0002}
-#speel{position:fixed;left:0;top:0;z-index:5;overflow:hidden;display:flex;gap:8px}
+#speel{position:fixed;left:0;top:0;z-index:5;overflow:hidden;display:flex;gap:4px}
 #speel.gedraaid{left:100vw;transform-origin:0 0;transform:rotate(90deg)}
-#speel.sta{flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px)}
-#speel.lig{padding:6px calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px)}
-#speel.gedraaid{padding:6px calc(env(safe-area-inset-bottom) + 8px) 6px calc(env(safe-area-inset-top) + 8px)}
+#speel.sta{flex-direction:column;padding:calc(env(safe-area-inset-top) + 2px) 2px calc(env(safe-area-inset-bottom) + 2px)}
+#speel.lig{padding:2px calc(env(safe-area-inset-right) + 2px) 2px calc(env(safe-area-inset-left) + 2px)}
+#speel.gedraaid{padding:2px calc(env(safe-area-inset-bottom) + 2px) 2px calc(env(safe-area-inset-top) + 2px)}
 #blad{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
-#speel .card.mine{margin:0;max-width:none;flex:none}
-#paneel{display:flex;flex-direction:column;gap:5px;min-height:0}
-.lig #paneel{width:min(34%,250px);flex:none;overflow-y:auto}
-.sta #paneel{display:contents}
-.sta #kopje{order:-3}.sta .fase{order:-2}.sta #nee{order:-1}
+#speel .card.mine{margin:0;max-width:none;flex:none}#speel .card img{border-radius:4px}
+#rail{flex:none;display:flex;gap:8px;align-items:center}
+.lig #rail{flex-direction:column;width:52px;justify-content:flex-start;padding-top:2px}
+.sta #rail{height:52px;justify-content:center}
+#rail button{width:50px;height:46px;padding:0;font-size:22px;border-radius:14px;flex:none}
+#rail #ok2{background:#2ec45a;color:#fff}#rail #wis2{background:#0006;color:#fff}
+#rail #open.roep{background:#ffe066;animation:roep .8s ease-in-out infinite alternate}@keyframes roep{to{transform:scale(1.12)}}
+#rail button.hide{display:none}
+.pop{position:absolute;z-index:4;background:#10232bf7;box-shadow:0 8px 30px #000a;display:flex;flex-direction:column;gap:6px;padding:10px;overflow-y:auto}
+.pop.hide{display:none}
+.lig .pop{top:0;bottom:0;right:0;width:min(300px,62%);border-radius:18px 0 0 18px;padding-right:calc(env(safe-area-inset-right) + 10px)}
+.gedraaid .pop{padding-right:calc(env(safe-area-inset-bottom) + 10px)}
+.sta .pop{left:0;right:0;bottom:0;max-height:70%;border-radius:18px 18px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
 #kopje{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.2}
-#kopje button{padding:4px 12px;font-size:20px}
+#speel .pop .sluit{padding:8px 12px;font-size:14px;flex:none}
 #speel .fase{margin:0;padding:6px 10px;font-size:14px;line-height:1.3}#speel .fase b{font-size:15px}
-#speel #nee{margin:0;padding:5px 8px;font-size:14px}
-#speel .dice{margin:2px 0;--s:44px}
-#speel.lig .dice{display:grid;grid-template-columns:repeat(3,var(--s));justify-content:center;gap:8px}
-#speel.lig .zones{display:flex;flex-direction:column;gap:4px;--s:34px}
-#speel.lig .zone{padding:2px 4px}#speel.lig .zone .dice{grid-template-columns:repeat(6,var(--s));gap:3px;min-height:0}
-#speel.lig .zone small{font-size:11px;display:block;line-height:1.1}
-#speel.sta .zones{flex-wrap:nowrap;gap:4px;margin:0;--s:38px}
-#speel.sta .zone{min-width:58px;padding:2px 4px}#speel.sta .zone .dice{gap:3px;min-height:var(--s)}
-#speel .zone small{font-size:11px}
-#speel .acties{margin:0;gap:6px}#speel .acties button{padding:9px 12px}
-#speel.lig .acties button{flex:1 1 40%}
-#speel #rank{margin:0;text-align:center;font-size:13px}
-#speel .log{margin:0;font-size:12px;line-height:1.3}
-#speel.sta{gap:4px}
-#speel.sta .fase{padding:4px 8px;font-size:12.5px;line-height:1.2}#speel.sta .fase b{font-size:13.5px}
-#speel.sta #kopje button{padding:1px 10px;font-size:17px}
-#speel.sta #rank{display:none}
-#speel.sta .log div{display:none}#speel.sta .log div:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#speel.sta .acties{flex-wrap:nowrap;justify-content:center}#speel.sta .acties button{padding:7px 10px;font-size:14px;white-space:nowrap}
-#speel.sta .zones{--s:36px}
-#speel.sta .zone small{font-size:10px;display:block;line-height:1.1}
-#speel.sta .zone .dice{margin:1px 0}
-#speel.sta .acties small{align-self:center}
-#einde{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:3}
+#speel .dice{margin:4px 0;--s:48px}
+#speel.lig .dice{display:grid;grid-template-columns:repeat(3,var(--s));justify-content:center;gap:10px}
+#speel .zones{display:flex;flex-direction:column;gap:4px;margin:0;--s:34px}
+#speel .zone{padding:2px 4px;min-width:0}#speel .zone .dice{display:flex;gap:4px;min-height:0;margin:2px 0;--s:34px;justify-content:center}
+#speel .zone small{font-size:11px;display:block;line-height:1.1}
+#speel .acties{margin:0;gap:6px;justify-content:center}#speel .acties button{padding:11px 12px;flex:1 1 40%;min-width:0}
+#speel #rank,#speel .log{margin:0;text-align:center;font-size:14px}
+#lade button{width:100%}
+#speel #nee,#hint{position:absolute;left:50%;transform:translateX(-50%);z-index:6;max-width:80%;width:max-content;margin:0;pointer-events:none}
+#speel #nee{bottom:8px;font-size:14px;padding:6px 12px}
+#hint{top:4px;background:#10232be0;border-radius:99px;padding:4px 14px;font-size:13px;font-weight:700;text-align:center}#hint:empty{display:none}
+#vraag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;width:max-content;max-width:92%;background:#10232bf7;border:3px solid #ffe066;border-radius:16px;padding:8px 14px;box-shadow:0 8px 30px #000a;display:flex;flex-direction:column;gap:4px;text-align:center}
+#vraag.boven{bottom:auto;top:8px}#vraag.hide{display:none}#vraag small{opacity:.75}#vraag div{display:flex;gap:10px;justify-content:center;margin-top:2px}#vraag button{padding:10px 18px}#vraag #ja{background:#2ec45a;color:#fff}
+#sterren{font-size:17px;white-space:nowrap}#sterren.hide{display:none}
+#einde{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:7}
 #einde.hide{display:none}#einde .uitslag{min-width:250px;max-height:90%;overflow:auto;text-align:center}
 .uitleg{position:fixed;inset:0;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff8ee;color:#1d2b30;padding:0 max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 30px) max(14px,env(safe-area-inset-left))}
 .ukop{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:center;background:#fff8ee;padding:calc(env(safe-area-inset-top) + 8px) 0 8px}
@@ -165,8 +164,35 @@ body{background:radial-gradient(circle at 15% 10%,#7b3fe4 0,transparent 45%),rad
 .die.jd{padding:calc(var(--s,48px)*.06)}.die.jd span{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center}.die.jd svg{width:80%;height:80%}
 .tile .mini b.jm{display:grid;place-items:center}.tile .mini b.jm svg{width:26px;height:26px}
 .acties button.on{background:#ffe066;color:#14323a}
-#speel.lig .acties button{min-width:0}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center}.tiles .tile{flex:1 1 210px;max-width:290px}
+body.tafel{overflow:hidden}
+#tafel{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px)}
+#tafel .balk{flex:none;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#0006;border-radius:16px;padding:5px 8px;min-height:62px}
+#tafel .balk button{padding:9px 14px}#tafel .balk .fase{margin:0;padding:2px 8px;background:none;font-size:15px}#tafel .balk .fase b{font-size:17px}
+#tafel .balk .dice{margin:0;gap:8px;--s:50px}
+#tafel .balk .zones{margin:0;gap:6px;flex-wrap:nowrap;--s:34px}#tafel .balk .zone{min-width:0;padding:2px 5px}#tafel .balk .zone .dice{--s:34px;gap:4px;margin:2px 0;min-height:34px}#tafel .balk .zone small{font-size:11px;display:block}
+#tafel .players{flex:1;min-height:0;display:grid;gap:6px;justify-content:center;align-content:center;overflow:auto}
+#tafel .p{padding:3px;border-radius:12px;line-height:1.2;min-width:0}#tafel .p>.row{margin:0 4px 2px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:14px;height:20px}
+#tafel .p.turn{outline-width:4px}
+#tafel .p.groot{position:fixed;inset:8px;z-index:8;width:auto!important;background:#10232b;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.scherm{position:fixed;inset:0;z-index:10;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}
+.scherm>div{background:#10232b;border-radius:22px;padding:18px;max-height:100%;overflow:auto;text-align:center;min-width:280px}
+.scherm>div>button{display:block;width:100%;margin-top:8px}
+.scherm .log{font-size:15px}
+body.tafel #status{position:fixed;left:10px;bottom:2px;z-index:12;margin:0;pointer-events:none;animation:weg 1s 5s forwards}@keyframes weg{to{opacity:0}}
+.vb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:7px 9px;background:#14323a0f;border-radius:10px;font-size:14px;list-style:none;break-inside:avoid}
+.vb>span:last-child{flex-basis:100%}
+.raster{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle}.raster>span{display:flex;gap:2px}
+.stenen{display:inline-flex;gap:4px}
+.vk,.st{display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:25px;height:25px;padding:0 2px;font:800 12px/1 system-ui,sans-serif;font-style:normal;color:#fff;border-radius:4px;box-shadow:inset 0 0 0 1px #0003}
+.st{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 3px #0005,inset 0 0 0 1px #0003;font-size:15px}
+.vk.licht,.st.licht{color:#14323a}.st.weg{opacity:.28}
+.vk u{position:absolute;inset:3px;opacity:.6;background:linear-gradient(45deg,transparent 45%,#111 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#111 45% 55%,transparent 55%)}
+.vk.rondrood{border-radius:50%;box-shadow:inset 0 0 0 3px #d8392b}
+.vk.nw{outline:3px solid #16a34a;outline-offset:-1px;z-index:1}.vk.nee{outline:3px solid #d11a1a;outline-offset:-1px;z-index:1}
+.vk.nee u{opacity:.85;background:linear-gradient(45deg,transparent 44%,#d11a1a 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#d11a1a 44% 56%,transparent 56%)}
+.vk.rond{border-radius:50%;box-shadow:inset 0 0 0 3px #111}.vk.plaat{width:32px;height:32px}.vk.plaat svg{width:26px;height:26px}
+.legenda{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:13px}
 </style>
 </head>
 <body>
@@ -174,8 +200,8 @@ body{background:radial-gradient(circle at 15% 10%,#7b3fe4 0,transparent 45%),rad
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="regels.js?v=2"></script>
-<script src="spellen.js?v=1"></script>
-<script src="uitleg.js?v=3"></script>
+<script src="spellen.js?v=3"></script>
+<script src="uitleg.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const GAMES={kok:{name:'Keer op Keer',dice:6},kids:{name:'Keer op Keer Kids',dice:3},clever:{name:'Clever',dice:6},qwixx:{name:'Qwixx',dice:6},junior:{name:'Clever Junior',dice:5}};
@@ -357,8 +383,8 @@ async function home(){
   document.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>kies(e.dataset.g));
   $('#file').onchange=async e=>{const n=await laadBestanden(e.target.files);if(n)status(n+' kaart(en) toegevoegd.');home()};
   if($('#resume')) $('#resume').onclick=async()=>{
-    const p=(await alleKaarten()).find(p=>p.game===old.game&&p.versie===old.pack.versie);
-    if(!p) return alert('De kaart van dit spel staat niet meer op deze iPad. Voeg hem opnieuw toe.');
+    const p=(await alleKaarten()).find(p=>p.game===old.game&&p.versie===old.pack.versie&&(p.rev||1)>=(KAARTREV[p.game]||1));
+    if(!p) return kies(old.game);
     host({...old,pack:p});
   };
   $('#join').onclick=()=>join();
@@ -383,10 +409,13 @@ function kluisVak(game){
     catch(e){status(e.name==='OperationError'?'Die code klopt niet.':'Kaarten ophalen lukt niet. Is er internet?')}
   };
 }
+// hoger getal = de meegeleverde kaart is vernieuwd
+const KAARTREV={junior:3};
 async function kies(game){
-  const lijst=(await alleKaarten()).filter(p=>p.game===game).sort((a,b)=>(b.versie==='Standaard')-(a.versie==='Standaard')||a.versie.localeCompare(b.versie,'nl',{numeric:true}));
+  const alles=(await alleKaarten()).filter(p=>p.game===game), oud=alles.length;
+  const lijst=alles.filter(p=>(p.rev||1)>=(KAARTREV[game]||1)).sort((a,b)=>(b.versie==='Standaard')-(a.versie==='Standaard')||a.versie.localeCompare(b.versie,'nl',{numeric:true}));
   if(lijst.length===1) return host(nieuwSpel(game,lijst[0]));
-  app.innerHTML=`<div class="hero"><h2>${GAMES[game].name}</h2><p>${lijst.length?'Welke versie spelen jullie?':'Op deze iPad staat nog geen kaart van dit spel.'}</p></div>
+  app.innerHTML=`<div class="hero"><h2>${GAMES[game].name}</h2><p>${lijst.length?'Welke versie spelen jullie?':oud?'De kaart van dit spel is vernieuwd. Typ de gezinscode nog een keer.':'Op deze iPad staat nog geen kaart van dit spel.'}</p></div>
   <div class="tiles">${lijst.map((p,i)=>`<button class="tile" data-v="${i}" style="--bg:${LOOK[game].bg}"><img class="thumb" src="${p.img}" alt=""><span class="naam">${esc(p.versie)}</span></button>`).join('')}</div>
   <div class="bar">${laadKnop('Kaarten toevoegen')}<button id="terug">← Terug</button></div>`;
   document.querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>host(nieuwSpel(game,lijst[+e.dataset.v])));
@@ -401,7 +430,7 @@ function host(S){
   const kaal=()=>({...S,pack:undefined});
   const bewaar=()=>save('host3',{...S,pack:{game,versie:pack.versie}});
   const punten=()=>S.players.map(p=>score(pack,{...p,game,round:S.ronde},S.players));
-  let shown=-1, showQR=false;
+  let shown=-1, showQR=false, menu=false, klaarGezien=false, groot=null;
   const url=`${location.origin}${location.pathname}?code=${S.code}&spel=${game}`;
   navigator.wakeLock?.request('screen').catch(()=>{});
   const send=()=>{
@@ -417,33 +446,56 @@ function host(S){
     const bezig=S.fase!=='lobby'&&S.fase!=='einde';
     const moet=p=>bezig&&(E?E.moet(S,p):p.pend.length||(game==='clever'?(S.fase==='gooi'||S.fase==='kies'||S.fase==='sologooi'?p===Regels.actief(S):!p.klaar):(S.fase==='gooi'?p===Regels.actief(S):!p.klaar)));
     const weg=S.players.filter(p=>moet(p)&&!conns[p.id]?.open);
-    app.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:8px 0">🎲 ${GAMES[game].name}${pack.versie&&pack.versie!=='Basis'?' – '+esc(pack.versie):''} · ${S.code}</h2><div class="row"><button id="uit">📖 Uitleg</button><button class="alt" id="qrb">QR-code</button><button class="alt" id="new">Opnieuw</button><button class="alt" id="home">Ander spel</button></div></div>
-    <div class="board" style="background:${LOOK[game].board}">
-    ${lobby||showQR?`<div class="joinbox"><div class="qr" id="qr"></div><div><div style="font-size:24px;font-weight:900">Scan en schuif aan!</div>Richt de camera van je telefoon op de code.<br>Of kies “Ik ben een speler” en typ<br><span class="code">${S.code}</span></div></div>`:''}
-    <div class="fase"><b>${esc(u.kop)}</b><span>${esc(u.doe)}</span></div>
-    ${lobby?`<button id="start" ${S.players.length?'':'disabled'}>▶ Start spel (${S.players.length} van ${Regels.max(game)})</button>`:stenen()}
-    ${uit?`<div class="uitslag"><h2>🏆 ${esc(uit.winnaar)} wint!</h2>${uit.rij.map(x=>`<div><span>${esc(x.name)}</span><b>${x.total}</b></div>`).join('')}<button id="nogeens">↻ Nog een keer</button></div>`:''}
-    <div class="seats">${S.players.map((p,i)=>`<span class="seat" style="--k:${SEATS[i%6]}">${bezig?(moet(p)?'⏳ ':'✓ '):''}${esc(p.name)}</span>`).join('')||'<i>Nog niemand aan tafel…</i>'}</div>
-    ${weg.map(p=>`<button class="alt" data-skip="${esc(p.id)}">${esc(p.name)} is niet verbonden: overslaan</button>`).join(' ')}
-    <div class="log">${S.log.slice(-4).reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div>
-    </div>
-    <div class="players">${S.players.map((p,i)=>`<div class="p ${bezig&&p===Regels.actief(S)?'turn':''}" style="--k:${SEATS[i%6]}"><div class="row" style="justify-content:space-between"><b>${esc(p.name)} ${conns[p.id]?.open?'🟢':'⚪'}</b><b>${r[i].total} punten</b></div><div class="card">${cardHTML(pack,p.x,r[i],p.w)}</div>${r[i].sub?`<small>${r[i].sub}</small>`:''}</div>`).join('')}</div>`;
+    const skip=weg.map(p=>`<button class="alt" data-skip="${esc(p.id)}">${esc(p.name)} niet verbonden: overslaan</button>`).join('');
+    if(S.fase!=='einde') klaarGezien=false;
+    const paneel=lobby||showQR
+      ?`<div class="joinbox"><div class="qr" id="qr"></div><div><div style="font-size:24px;font-weight:900">Scan en schuif aan!</div>Richt de camera van je telefoon op de code.<br>Of kies “Ik ben een speler” en typ<br><span class="code">${S.code}</span></div></div>
+        <div class="seats">${S.players.map((p,i)=>`<span class="seat" style="--k:${SEATS[i%6]}">${esc(p.name)}</span>`).join('')||'<i>Nog niemand aan tafel…</i>'}</div>
+        ${lobby?`<button id="start" ${S.players.length?'':'disabled'}>▶ Start spel (${S.players.length} van ${Regels.max(game)})</button><button class="alt" id="home2">← Ander spel</button>`:'<button id="dichtQR">Sluiten</button>'}`
+      :uit&&!klaarGezien
+      ?`<div class="uitslag"><h2>🏆 ${esc(uit.winnaar)} wint!</h2>${uit.rij.map(x=>`<div><span>${esc(x.name)}</span><b>${x.total}</b></div>`).join('')}</div><button id="nogeens">↻ Nog een keer</button><button class="alt" id="bekijk">Kaarten bekijken</button>`
+      :menu
+      ?`<h2>${GAMES[game].name}${pack.versie&&pack.versie!=='Basis'?' – '+esc(pack.versie):''} · ${S.code}</h2><button id="uit">📖 Uitleg</button><button class="alt" id="qrb">QR-code</button>${uit?'<button class="alt" id="uitslagb">Uitslag</button>':''}<button class="alt" id="new">Opnieuw</button><button class="alt" id="home">Ander spel</button><div class="log">${S.log.slice(-6).reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div><button id="dichtMenu">Sluiten</button>`
+      :'';
+    document.body.classList.add('tafel');
+    app.innerHTML=`<div id="tafel"><div class="balk" style="background:${LOOK[game].board}"><button id="menub" aria-label="Menu">☰</button>
+      <div class="fase"><b>${esc(u.kop)}</b><span>${esc(u.doe)}</span></div>${lobby?'':stenen()}${skip}</div>
+      <div class="players">${S.players.map((p,i)=>`<div class="p ${bezig&&p===Regels.actief(S)?'turn':''} ${groot===p.id?'groot':''}" data-p="${esc(p.id)}" style="--k:${SEATS[i%6]}"><div class="row" style="justify-content:space-between"><b>${bezig?(moet(p)?'⏳ ':'✓ '):''}${esc(p.name)}${conns[p.id]?.open?'':' ⚪'}</b><b>${game==='junior'?'⭐ '+r[i].total:r[i].total+' p'}</b></div><div class="card">${cardHTML(pack,p.x,r[i],p.w)}</div></div>`).join('')}</div></div>
+      ${paneel?`<div class="scherm"><div>${paneel}</div></div>`:''}`;
     shown=S.n;
+    legUit();
     if(lobby||showQR){
       if(window.QRCode) new QRCode($('#qr'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
     }
-    $('#uit').onclick=()=>toonUitleg(pack);
-    $('#qrb').onclick=()=>{showQR=!showQR;draw()};
-    $('#home').onclick=()=>{bewaar();location.href=location.pathname};
+    const klik=(q,f)=>{if($(q))$(q).onclick=f};
+    klik('#menub',()=>{menu=true;draw()});
+    klik('#dichtMenu',()=>{menu=false;draw()});
+    klik('#dichtQR',()=>{showQR=false;draw()});
+    klik('#bekijk',()=>{klaarGezien=true;draw()});
+    klik('#uitslagb',()=>{klaarGezien=false;menu=false;draw()});
+    klik('#uit',()=>toonUitleg(pack));
+    klik('#qrb',()=>{showQR=true;menu=false;draw()});
+    const thuis=()=>{bewaar();location.href=location.pathname};
+    klik('#home',thuis);klik('#home2',thuis);
     const opnieuw=()=>{
       const oud=S.players;Object.assign(S,Regels.nieuw(game));
-      oud.forEach(p=>Regels.meedoen(S,p.id,p.name));shown=-1;send();
+      oud.forEach(p=>Regels.meedoen(S,p.id,p.name));shown=-1;menu=false;groot=null;send();
     };
-    $('#new').onclick=()=>{if(confirm('Opnieuw beginnen? Alle kruisjes worden gewist.'))opnieuw()};
-    if($('#nogeens'))$('#nogeens').onclick=opnieuw;
-    if($('#start'))$('#start').onclick=()=>{Regels.start(S,pack);send()};
+    klik('#new',()=>{if(confirm('Opnieuw beginnen? Alle kruisjes worden gewist.'))opnieuw()});
+    klik('#nogeens',opnieuw);
+    klik('#start',()=>{Regels.start(S,pack);send()});
     document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{Regels.slaOver(S,pack,b.dataset.skip);send()});
+    document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{groot=groot===b.dataset.p?null:b.dataset.p;draw()});
   }
+  // kaarten zo groot mogelijk: het beste aantal kolommen zoeken
+  function legUit(){
+    const v=$('#tafel .players'),n=S.players.length; if(!v||!n) return;
+    const W=v.clientWidth,H=v.clientHeight;let best=0,kol=1;
+    for(let c=1;c<=n;c++){const rijen=Math.ceil(n/c),w=Math.min((W-6*(c-1))/c-14,((H-6*(rijen-1))/rijen-36)*pack.ratio);if(w>best){best=w;kol=c}}
+    v.style.gridTemplateColumns=`repeat(${kol},${Math.floor(best)+14}px)`;
+    const g=$('#tafel .p.groot .card');if(g)g.style.width=Math.floor(Math.min(innerWidth-50,(innerHeight-80)*pack.ratio))+'px';
+  }
+  addEventListener('resize',legUit);
   draw();
   const peer=newPeer(PREFIX+S.code);
   peer.on('open',()=>status('Tafel is klaar. Houd dit scherm aan.'));
@@ -521,15 +573,46 @@ function play(me,pack){
   // brede bladen liggend, Clever staand
   scherm.style.background=LOOK[me.game].board;
   scherm.innerHTML=`<div id="blad"><div class="card mine" id="card"></div></div>
-  <div id="paneel"><div id="kopje"><b id="turn">Verbinden…</b><button id="uit" aria-label="Speluitleg">📖</button></div>
+  <div id="rail"><button id="menu" aria-label="Menu">☰</button><button id="open" aria-label="Mijn beurt">🎲</button><button id="ok2" class="hide" aria-label="Bevestig">✓</button><button id="wis2" class="hide" aria-label="Wissen">✕</button><b id="sterren" class="hide" title="Jouw sterren"></b></div>
+  <div id="paneel" class="pop hide"><div id="kopje"><b id="turn">Verbinden…</b><button class="sluit" data-dicht>Blad ▸</button></div>
   <div class="fase" id="fase"></div>
-  <div id="nee" role="alert"></div>
   <div class="dice" id="dice"></div>
-  <div class="row acties" id="acties"></div>
-  <p id="rank"></p>
-  <div class="log" id="log"></div></div>
+  <div class="row acties" id="acties"></div></div>
+  <div id="lade" class="pop hide"><button class="sluit" data-dicht>Sluiten</button><button id="uit">📖 Speluitleg</button><button id="vol" class="alt">⛶ Volledig scherm</button><p id="rank"></p><div class="log" id="log"></div></div>
+  <div id="hint"></div><div id="vraag" class="hide"><b id="vraagtekst"></b><small>Daarna kun je dit niet meer veranderen.</small><div><button id="nietdoen" class="alt">✕ Nee</button><button id="ja">✓ Ja, definitief</button></div></div><div id="nee" role="alert"></div>
   <div id="einde" class="hide"></div>`;
   document.body.append(scherm);
+  let moment='';
+  const toonPop=(q,aan)=>{$(q).classList.toggle('hide',!aan);bij()};
+  // knoppen naast de kaart en de korte aanwijzing bovenin
+  function bij(){
+    const dicht=$('#paneel').classList.contains('hide'), ok=$('#acties [data-a=ok]'), wis=$('#acties [data-a=wis]');
+    $('#ok2').classList.toggle('hide',!ok);$('#wis2').classList.toggle('hide',!wis);
+    $('#open').classList.toggle('roep',dicht&&!!scherm.dataset.mag&&!ok);
+    const bonus=mij()?.pend?.length||mij()?.keuze?.length;
+    $('#hint').textContent=!dicht||!S?'':$('#fase em')?.textContent||(bonus?$('#fase b').textContent+' Tik een vakje aan.':scherm.dataset.mag?'':$('#turn').textContent);
+  }
+  // pop-up vanzelf open als er voor mij iets te doen is
+  function beurt(){
+    const p=mij(); if(!p) return;
+    const bonus=p.pend?.length||p.keuze?.length;
+    const mag=S.fase!=='einde'&&S.fase!=='lobby'&&!!(bonus||document.querySelector('#acties [data-a]')||(!E&&stand().soort));
+    scherm.dataset.mag=mag?'1':'';
+    const nu=[S.n,S.fase,S.turn,p.x.length,Object.keys(p.w||{}).length,p.klaar,p.pend?.length,p.keuze?.length,mag].join();
+    if(nu!==moment){moment=nu;$('#lade').classList.add('hide');$('#paneel').classList.toggle('hide',!(S.fase==='lobby'||(mag&&!bonus)))}
+    bij();
+  }
+  // na een keuze meteen het blad laten zien
+  const naarBlad=()=>{if(document.querySelector('#card .sel')||(!E||me.game==='junior')&&document.querySelector('#card .kan'))toonPop('#paneel',false);else bij()};
+  $('#open').onclick=()=>toonPop('#paneel',$('#paneel').classList.contains('hide'));
+  $('#menu').onclick=()=>{$('#paneel')?.classList.add('hide');toonPop('#lade',$('#lade').classList.contains('hide'))};
+  $('#ok2').onclick=()=>$('#acties [data-a=ok]')?.click();
+  $('#wis2').onclick=()=>$('#acties [data-a=wis]')?.click();
+  $('#nietdoen').onclick=()=>{weg();bij()};
+  $('#ja').onclick=()=>{const a=wacht;weg();if(a)stuur(a);bij()};
+  scherm.addEventListener('click',e=>{const d=e.target.closest('[data-dicht]');if(d){d.closest('.pop').classList.add('hide');bij()}});
+  if(document.documentElement.requestFullscreen) $('#vol').onclick=()=>document.documentElement.requestFullscreen();
+  else $('#vol').onclick=()=>nee('Zet de pagina op je beginscherm (deelknop) voor volledig scherm.');
   let gedraaid=false;
   function pas(){
     const W=innerWidth,H=innerHeight,breed=!clv;
@@ -549,8 +632,29 @@ function play(me,pack){
     if(!conn?.open){cb([],0);nee('Nog niet verbonden met de tafel');return false}
     toon=cb;paginas.length=0;conn.send({t:'uitleg'});
   });
-  const nee=t=>{melding=t;$('#nee').textContent=t;if(t)navigator.vibrate?.([60,40,60])};
-  const doe=a=>{if(!conn?.open)return nee('Geen verbinding met de iPad.');nee('');conn.send({t:'a',a})};
+  let neeTijd;
+  const nee=t=>{melding=t;$('#nee').textContent=t;clearTimeout(neeTijd);if(t){neeTijd=setTimeout(()=>{melding='';$('#nee').textContent=''},3500);navigator.vibrate?.([60,40,60])}};
+  const stuur=a=>{if(!conn?.open)return nee('Geen verbinding met de iPad.');nee('');conn.send({t:'a',a})};
+  // elk kruisje of getal eerst laten bevestigen: daarna is het definitief
+  let wacht=null;
+  const vraag={
+    kies:a=>{const n=(a.cellen||a.cells||[]).length;return n?(n>1?'Deze '+n+' vakjes aankruisen?':'Dit vakje aankruisen?'):'Dit uitroepteken aankruisen?'},
+    zet:a=>{const t=Regels.doelen(pack,mij(),S.dice,a.die).find(t=>t.spot===a.spot);return t?.val?'De '+t.val+' hier invullen?':'Dit vakje invullen?'},
+    bonus:()=>'Je bonus in dit vakje zetten?', kruis:()=>'Dit vakje aankruisen?', rij:()=>'2 kruisjes in deze rij zetten?',
+    pas:()=>me.game==='qwixx'&&S.fase==='kleur'&&!mij()?.gekruist?'Niets doen en 5 minpunten nemen?':'Deze worp overslaan?',
+    niets:()=>'Deze worp overslaan?'};
+  const doe=a=>{
+    if(!vraag[a.t]) return stuur(a);
+    wacht=a;$('#paneel').classList.add('hide');$('#lade').classList.add('hide');
+    $('#vraagtekst').textContent=vraag[a.t](a);
+    const s=a.spot!==undefined?pack.spots[a.spot]:pack.spots[(a.cellen||a.cells||[])[0]];
+    // vraag aan de andere kant van het blad dan het gekozen vakje
+    $('#vraag').className=s&&s.y>.5?'boven':'';
+    merk();bij();
+  };
+  const weg=()=>{wacht=null;$('#vraag').className='hide';$('#card').querySelectorAll('.merk').forEach(e=>e.remove())};
+  const merk=()=>{if(!wacht)return;$('#card').querySelectorAll('.merk').forEach(e=>e.remove());
+    for(const i of wacht.spot!==undefined?[wacht.spot]:wacht.cellen||wacht.cells||[]) $('#card').insertAdjacentHTML('beforeend',`<i class="sel merk" style="${at(pack.spots[i])}"></i>`)};
   const mij=()=>S&&Regels.speler(S,me.id);
   const leegSel=()=>sel={c:null,g:null,cells:[],die:null,spot:null};
 
@@ -654,7 +758,8 @@ function play(me,pack){
     else if(!gezien){e.className='';e.innerHTML=`<div class="uitslag"><h2>🏆 ${esc(uit.winnaar)} wint!</h2>${uit.rij.map(x=>`<div><span>${esc(x.name)}</span><b>${x.total}</b></div>`).join('')}<button id="dicht">Blad bekijken</button></div>`;$('#dicht').onclick=()=>{gezien=true;e.className='hide'}}
     $('#log').innerHTML=S.log.slice(-2).reverse().map(t=>`<div>${esc(t)}</div>`).join('');
     $('#rank').textContent=ranking.map(([n,t])=>n+': '+t).join(' · ');
-    pas();
+    pas();beurt();merk();if(wacht){$('#paneel').classList.add('hide');bij()}
+    const st=$('#sterren');st.classList.toggle('hide',me.game!=='junior'||!sc);st.textContent=sc?'⭐'+sc.total:'';
   };
 
   function teken(){
@@ -704,6 +809,9 @@ function play(me,pack){
     slot();
   }
 
+  $('#acties').addEventListener('click',()=>setTimeout(naarBlad));
+  $('#dice').addEventListener('click',()=>setTimeout(naarBlad));
+  $('#card').addEventListener('click',()=>{$('#paneel').classList.add('hide');$('#lade').classList.add('hide');setTimeout(bij)});
   $('#acties').onclick=e=>{
     const id=e.target.closest('[data-a]')?.dataset.a; if(!id) return;
     if(E) return extraKnop(id);
@@ -801,7 +909,7 @@ function play(me,pack){
       else if(m.t==='state'){
         S=m.S;sc=m.sc;uit=m.uit;ranking=m.ranking;
         const p=mij(), s=[S.n,S.fase,S.turn,p?.pend?.length,p?.x.length,Object.keys(p?.w||{}).length,p?.klaar].join();
-        if(s!==sleutel){sleutel=s;leegSel();melding=''}
+        if(s!==sleutel){sleutel=s;leegSel();melding='';weg()}
         teken();
       }
     });

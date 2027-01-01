@@ -216,12 +216,13 @@
   // symbolen: 0-3 ballonnen (hart, paars, groen, roze), 4 kaars, 5-8 cadeaus (doos, zak, snoep, oranje), 9-11 donut, taart, cupcake
   const CATVAN = s => (s < 4 ? 0 : s === 4 ? 1 : s < 9 ? 2 : 3);
   const J = -1;
+  // overgenomen van de echte stenen
   const STENEN = [
-    [0, 4, 6, 5, 9, J],
-    [1, 2, 4, 6, 10, J],
-    [3, 4, 7, 8, 11, J],
-    [0, 2, 4, 8, 9, 10],
-    [1, 3, 4, 5, 7, 11],
+    [4, 4, 0, 0, 9, 11], // 2x kaars, 2x hartballon, donut, muffin
+    [4, 5, 11, 10, 3, 3], // kaars, paars cadeau, muffin, taart, 2x roze ballon
+    [1, 1, 9, 7, J, 4], // 2x paarse ballon, donut, snoep, joker, kaars
+    [4, 4, 10, 6, J, 9], // 2x kaars, taart, blauw zakje, joker, donut
+    [2, 2, 4, J, 10, 8], // 2x groene ballon, kaars, joker, taart, geel cadeau
   ];
   const BALLON = [0, 1, 2, 3, 1, 3, 0, 2, 3, 1, 0, 2];
   const WAGON = [1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 3];
@@ -293,7 +294,7 @@
     S.players.forEach(p => { if (p !== actief(S) && !p.klaar && !ergens(S, p, S.vrij)) p.klaar = true; });
     if (S.players.some(p => !p.klaar || p.keuze.length)) return;
     const wie = S.players.filter(p => [0, 1, 2, 3].some(c => vol(p.x, c)));
-    if (wie.length) { S.fase = 'einde'; log(S, rij(wie) + ' heeft een kleur vol'); return; }
+    if (wie.length) { S.fase = 'einde'; log(S, rij(wie) + (wie.length > 1 ? ' hebben' : ' heeft') + ' een kleur vol'); return; }
     S.turn = (S.turn + 1) % S.players.length;
     S.fase = 'gooi';
   }
